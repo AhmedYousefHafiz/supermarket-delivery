@@ -1,0 +1,69 @@
+import { Navigate, createBrowserRouter } from 'react-router-dom';
+import type { RouteObject } from 'react-router-dom';
+import { useAuthStore } from '../core/stores/authStore';
+import { AdminDashboardPage } from '../modules/admin/pages/AdminDashboardPage';
+import { CustomersPage } from '../modules/admin/pages/CustomersPage';
+import { CustomerLoginPage } from '../modules/auth/pages/CustomerLoginPage';
+import { LoginPage } from '../modules/auth/pages/LoginPage';
+import { HOME_BY_ROLE } from '../modules/auth/types';
+import { CatalogCategoriesPage } from '../modules/admin/pages/CatalogCategoriesPage';
+import { CatalogProductsPage } from '../modules/admin/pages/CatalogProductsPage';
+import { CartPage } from '../modules/customer/pages/CartPage';
+import { CategoryProductsPage } from '../modules/customer/pages/CategoryProductsPage';
+import { CustomerHomePage } from '../modules/customer/pages/CustomerHomePage';
+import { EmployeeDashboardPage } from '../modules/employee/pages/EmployeeDashboardPage';
+import { ProtectedRoute } from '../shared/components/ProtectedRoute';
+import { AppLayout } from '../shared/layouts/AppLayout';
+import { AuthLayout } from '../shared/layouts/AuthLayout';
+
+function RootRedirect() {
+  const user = useAuthStore((s) => s.user);
+  return <Navigate to={user ? HOME_BY_ROLE[user.role] : '/login'} replace />;
+}
+
+export const routes: RouteObject[] = [
+  { path: '/', element: <RootRedirect /> },
+  {
+    element: <AuthLayout />,
+    children: [
+      { path: '/login', element: <LoginPage /> },
+      { path: '/login/customer', element: <CustomerLoginPage /> },
+    ],
+  },
+  {
+    element: (
+      <ProtectedRoute roles={['customer']}>
+        <AppLayout />
+      </ProtectedRoute>
+    ),
+    children: [
+      { path: '/customer', element: <CustomerHomePage /> },
+      { path: '/customer/category/:categoryId', element: <CategoryProductsPage /> },
+      { path: '/customer/cart', element: <CartPage /> },
+    ],
+  },
+  {
+    element: (
+      <ProtectedRoute roles={['employee', 'admin']}>
+        <AppLayout />
+      </ProtectedRoute>
+    ),
+    children: [{ path: '/employee', element: <EmployeeDashboardPage /> }],
+  },
+  {
+    element: (
+      <ProtectedRoute roles={['admin']}>
+        <AppLayout />
+      </ProtectedRoute>
+    ),
+    children: [
+      { path: '/admin', element: <AdminDashboardPage /> },
+      { path: '/admin/customers', element: <CustomersPage /> },
+      { path: '/admin/categories', element: <CatalogCategoriesPage /> },
+      { path: '/admin/products', element: <CatalogProductsPage /> },
+    ],
+  },
+  { path: '*', element: <RootRedirect /> },
+];
+
+export const router = createBrowserRouter(routes);

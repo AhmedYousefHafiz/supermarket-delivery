@@ -1,0 +1,43 @@
+import type { Request, Response } from 'express';
+import { sendSuccess } from '../../core/http/apiResponse.js';
+import { validated } from '../../core/middleware/validate.js';
+import { requestContext } from '../audit/audit.service.js';
+import type { ListOrdersQuery, PlaceOrderInput, UpdateOrderStatusInput } from './order.schema.js';
+import type { OrderService } from './order.service.js';
+
+type IdParams = { id: string };
+
+export class OrderController {
+  constructor(private readonly service: OrderService) {}
+
+  list = async (_req: Request, res: Response): Promise<void> => {
+    const { items, meta } = await this.service.list(validated<unknown, ListOrdersQuery>(res).query);
+    sendSuccess(res, items, { meta });
+  };
+
+  mine = async (_req: Request, res: Response): Promise<void> => {
+    sendSuccess(res, await this.service.listForCustomer(res.locals.auth!, 10));
+  };
+
+  place = async (req: Request, res: Response): Promise<void> => {
+    const { body } = validated<PlaceOrderInput>(res);
+    sendSuccess(res, await this.service.place(res.locals.auth!, body, requestContext(req)), {
+      status: 201,
+    });
+  };
+
+  get = async (_req: Request, res: Response): Promise<void> => {
+    sendSuccess(
+      res,
+      await this.service.getById(validated<unknown, unknown, IdParams>(res).params.id),
+    );
+  };
+
+  updateStatus = async (req: Request, res: Response): Promise<void> => {
+    const { body, params } = validated<UpdateOrderStatusInput, unknown, IdParams>(res);
+    sendSuccess(
+      res,
+      await this.service.updateStatus(res.locals.auth!, params.id, body, requestContext(req)),
+    );
+  };
+}

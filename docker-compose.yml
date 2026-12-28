@@ -1,0 +1,70 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    ports:
+      - '${MONGO_HOST_PORT:-27017}:27017'
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', 'db.adminCommand("ping")']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      mongo:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: 4000
+      # Override MONGODB_URI in .env to use MongoDB Atlas instead of the local container.
+      MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/supermarket}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (min 32 chars)}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-15m}
+      UPLOADS_DIR: /app/uploads
+      CUSTOMER_OTP_REQUIRED: ${CUSTOMER_OTP_REQUIRED:-true}
+      SMS_PROVIDER: ${SMS_PROVIDER:-mock}
+      ALLOW_MOCK_SMS_IN_PRODUCTION: ${ALLOW_MOCK_SMS_IN_PRODUCTION:-false}
+      BOT_API_KEY: ${BOT_API_KEY:-}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080}
+    volumes:
+      - uploads-data:/app/uploads
+    ports:
+      - '4000:4000'
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_GOOGLE_MAPS_API_KEY: ${VITE_GOOGLE_MAPS_API_KEY:-}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - '8080:80'
+
+  whatsapp-bot:
+    build: ./whatsapp-bot
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      PORT: 4100
+      # Dry-run logs replies instead of sending them; set false once Meta credentials are in .env.
+      WHATSAPP_DRY_RUN: ${WHATSAPP_DRY_RUN:-true}
+      WHATSAPP_VERIFY_TOKEN: ${WHATSAPP_VERIFY_TOKEN:-change-me-verify-token}
+      WHATSAPP_APP_SECRET: ${WHATSAPP_APP_SECRET:-}
+      WHATSAPP_ACCESS_TOKEN: ${WHATSAPP_ACCESS_TOKEN:-}
+      WHATSAPP_PHONE_NUMBER_ID: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      BACKEND_URL: http://backend:4000/api/v1
+      BOT_API_KEY: ${BOT_API_KEY:?Set BOT_API_KEY in .env (min 32 chars)}
+    ports:
+      - '4100:4100'
+
+volumes:
+  mongo-data:
+  uploads-data:
