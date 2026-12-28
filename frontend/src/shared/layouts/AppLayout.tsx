@@ -37,8 +37,9 @@ export function AppLayout() {
   const items = user ? NAV_BY_ROLE[user.role] : [];
 
   const handleLogout = () => {
+    const loginPath = user?.role === 'customer' ? '/customer/login' : '/login';
     logout();
-    navigate('/login', { replace: true });
+    navigate(loginPath, { replace: true });
   };
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>

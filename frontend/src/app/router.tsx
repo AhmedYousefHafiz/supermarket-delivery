@@ -20,7 +20,7 @@ import { AuthLayout } from '../shared/layouts/AuthLayout';
 
 function RootRedirect() {
   const user = useAuthStore((s) => s.user);
-  return <Navigate to={user ? HOME_BY_ROLE[user.role] : '/login'} replace />;
+  return <Navigate to={user ? HOME_BY_ROLE[user.role] : '/customer/login'} replace />;
 }
 
 export const routes: RouteObject[] = [
@@ -29,7 +29,8 @@ export const routes: RouteObject[] = [
     element: <AuthLayout />,
     children: [
       { path: '/login', element: <LoginPage /> },
-      { path: '/login/customer', element: <CustomerLoginPage /> },
+      { path: '/customer/login', element: <CustomerLoginPage /> },
+      { path: '/login/customer', element: <Navigate to="/customer/login" replace /> },
     ],
   },
   {

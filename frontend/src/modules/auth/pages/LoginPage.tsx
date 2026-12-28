@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getApiErrorMessage } from '../../../core/api/httpClient';
@@ -103,12 +103,6 @@ export function LoginPage() {
       </button>
 
       {env.useMocks && <p className="text-xs text-slate-500">{t('login.demoHint')}</p>}
-
-      <p className="text-center text-sm text-slate-500">
-        <Link to="/login/customer" className="text-brand-700 underline">
-          {t('customerLogin.customerLink')}
-        </Link>
-      </p>
     </form>
   );
 }

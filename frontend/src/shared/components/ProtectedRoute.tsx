@@ -14,7 +14,10 @@ export function ProtectedRoute({ roles, children }: Props) {
   const user = useAuthStore((s) => s.user);
   const location = useLocation();
 
-  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  if (!user) {
+    const loginPath = roles.includes('customer') ? '/customer/login' : '/login';
+    return <Navigate to={loginPath} replace state={{ from: location.pathname }} />;
+  }
   if (!roles.includes(user.role)) return <Navigate to={HOME_BY_ROLE[user.role]} replace />;
   return <>{children}</>;
 }

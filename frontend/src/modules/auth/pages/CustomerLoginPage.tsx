@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import { useTranslation } from 'react-i18next';
@@ -311,12 +311,6 @@ export function CustomerLoginPage() {
       {env.useMocks && (
         <p className="text-xs text-slate-500">{t('customerLogin.demoHint', { code: MOCK_OTP })}</p>
       )}
-
-      <p className="text-center text-sm text-slate-500">
-        <Link to="/login" className="text-brand-700 underline">
-          {t('customerLogin.staffLink')}
-        </Link>
-      </p>
     </div>
   );
 }

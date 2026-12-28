@@ -39,8 +39,7 @@ describe('routing and auth guard', () => {
   });
 
   it('logs a customer in with a mobile number and an OTP', async () => {
-    const router = renderAt('/login');
-    await userEvent.click(screen.getByRole('link', { name: /Customer\? Log in/ }));
+    const router = renderAt('/customer/login');
     await userEvent.type(await screen.findByLabelText('Mobile'), '123');
     await userEvent.click(screen.getByRole('button', { name: 'Send code' }));
     expect(await screen.findByText('Enter a valid Egyptian mobile number')).toBeInTheDocument();
