@@ -1,8 +1,10 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { StatusBadge } from '../../../shared/components/StatusBadge';
 import type { OrderStatus } from '../../../shared/types';
-import { updateOrderStatus } from '../api/ordersApi';
+import { useAuthStore } from '../../../core/stores/authStore';
+import { listDeliveryPeople } from '../../admin/api/deliveryApi';
+import { assignOrder, updateOrderStatus } from '../api/ordersApi';
 import type { StaffOrder } from '../api/ordersApi';
 
 const STATUSES: OrderStatus[] = [
@@ -20,6 +22,18 @@ export function StaffOrderList({ orders }: { orders: StaffOrder[] }) {
   const mutation = useMutation({
     mutationFn: ({ id, status }: { id: string; status: OrderStatus }) =>
       updateOrderStatus(id, status),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['employee', 'orders'] }),
+  });
+
+  const isAdmin = useAuthStore((s) => s.user?.role === 'admin');
+  const drivers = useQuery({
+    queryKey: ['admin', 'delivery'],
+    queryFn: listDeliveryPeople,
+    enabled: isAdmin,
+  });
+  const assign = useMutation({
+    mutationFn: ({ id, driverId }: { id: string; driverId: string | null }) =>
+      assignOrder(id, driverId),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['employee', 'orders'] }),
   });
 
@@ -59,8 +73,42 @@ export function StaffOrderList({ orders }: { orders: StaffOrder[] }) {
             <p className="whitespace-pre-line text-sm">{order.itemsText}</p>
             <p className="text-sm text-slate-500">
               {t('employee.address')}: {order.address.text} ·{' '}
+              {order.address.location && (
+                <>
+                  <a
+                    href={`https://www.google.com/maps?q=${order.address.location.coordinates[1]},${order.address.location.coordinates[0]}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-brand-700 underline"
+                  >
+                    {t('addresses.viewMap')}
+                  </a>{' '}
+                  ·{' '}
+                </>
+              )}
               {new Date(order.createdAt).toLocaleString(i18n.language)}
             </p>
+            {isAdmin && !FINAL.includes(order.status) && (
+              <select
+                aria-label={t('delivery.assignTo')}
+                className="rounded-lg border border-slate-300 px-2 py-1 text-sm"
+                value={order.assignedTo?.id ?? ''}
+                disabled={assign.isPending}
+                onChange={(e) => assign.mutate({ id: order.id, driverId: e.target.value || null })}
+              >
+                <option value="">{t('delivery.unassigned')}</option>
+                {drivers.data
+                  ?.filter((d) => d.isActive || d.id === order.assignedTo?.id)
+                  .map((d) => (
+                    <option key={d.id} value={d.id}>
+                      🛵 {d.fullName}
+                    </option>
+                  ))}
+              </select>
+            )}
+            {!isAdmin && order.assignedTo && (
+              <p className="text-xs text-slate-500">🛵 {order.assignedTo.fullName}</p>
+            )}
             {!FINAL.includes(order.status) && (
               <select
                 aria-label={t('employee.changeStatus')}

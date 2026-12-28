@@ -18,6 +18,7 @@ export const AUDIT_ACTIONS = [
   'user.deactivated',
   'order.created',
   'order.status_changed',
+  'order.assigned',
   'token.reuse_detected',
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];

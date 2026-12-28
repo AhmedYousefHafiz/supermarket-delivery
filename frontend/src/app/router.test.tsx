@@ -66,6 +66,8 @@ describe('routing and auth guard', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/admin'));
     await userEvent.click((await screen.findAllByRole('link', { name: 'Customers' }))[0]!);
     expect(await screen.findByRole('heading', { name: 'Customers' })).toBeInTheDocument();
+    expect(screen.queryByLabelText('Full name')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: '+ Add new customer' }));
     await userEvent.type(screen.getByLabelText('Full name'), 'New Person');
     await userEvent.type(screen.getByLabelText('Mobile'), '01212345678');
     await userEvent.click(screen.getByRole('button', { name: 'Add customer' }));
@@ -76,10 +78,8 @@ describe('routing and auth guard', () => {
     await userEvent.type(screen.getByLabelText('City'), 'Cairo');
     await userEvent.type(screen.getByLabelText('Area'), 'Nasr City');
     await userEvent.type(screen.getByLabelText('Street'), 'Abbas El Akkad');
-    await userEvent.type(screen.getByLabelText('Latitude'), '30.0626');
-    await userEvent.type(screen.getByLabelText('Longitude'), '31.3446');
     await userEvent.click(screen.getByRole('button', { name: 'Add address' }));
-    expect(await screen.findByText(/30\.0626, 31\.3446/)).toBeInTheDocument();
+    expect(await screen.findByText(/Abbas El Akkad/)).toBeInTheDocument();
     expect(screen.getByText('Default')).toBeInTheDocument();
   });
 

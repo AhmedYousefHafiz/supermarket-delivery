@@ -110,6 +110,7 @@ export interface PlaceOrderInput {
   items: { productId: string; quantity: number }[];
   addressId?: string;
   addressText?: string;
+  location?: { lat: number; lng: number };
 }
 
 export async function placeOrder(input: PlaceOrderInput): Promise<{ code: string }> {

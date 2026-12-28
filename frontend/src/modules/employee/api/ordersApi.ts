@@ -5,9 +5,11 @@ export interface StaffOrder {
   id: string;
   code: string;
   status: OrderStatus;
-  source: 'whatsapp' | 'staff';
+  source: 'whatsapp' | 'staff' | 'app';
   itemsText: string;
-  address: { text: string };
+  address: { text: string; location?: { type: 'Point'; coordinates: [number, number] } };
+  items?: { productId: string; nameAr: string; unit?: string; price: number; quantity: number }[];
+  assignedTo?: { id: string; fullName?: string } | null;
   customer: { id: string; fullName?: string; mobile?: string };
   createdAt: string;
 }
@@ -21,4 +23,8 @@ export async function fetchOrders(status?: OrderStatus): Promise<StaffOrder[]> {
 
 export function updateOrderStatus(id: string, status: OrderStatus): Promise<StaffOrder> {
   return unwrap<StaffOrder>(httpClient.patch(`/orders/${id}/status`, { status }));
+}
+
+export function assignOrder(id: string, deliveryUserId: string | null): Promise<StaffOrder> {
+  return unwrap<StaffOrder>(httpClient.patch(`/orders/${id}/assignment`, { deliveryUserId }));
 }

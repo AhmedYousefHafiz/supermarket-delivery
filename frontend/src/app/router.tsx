@@ -11,6 +11,8 @@ import { CatalogProductsPage } from '../modules/admin/pages/CatalogProductsPage'
 import { CartPage } from '../modules/customer/pages/CartPage';
 import { CategoryProductsPage } from '../modules/customer/pages/CategoryProductsPage';
 import { CustomerHomePage } from '../modules/customer/pages/CustomerHomePage';
+import { AdminDeliveryPage } from '../modules/admin/pages/AdminDeliveryPage';
+import { DeliveryOrdersPage } from '../modules/delivery/pages/DeliveryOrdersPage';
 import { EmployeeDashboardPage } from '../modules/employee/pages/EmployeeDashboardPage';
 import { ProtectedRoute } from '../shared/components/ProtectedRoute';
 import { AppLayout } from '../shared/layouts/AppLayout';
@@ -44,6 +46,14 @@ export const routes: RouteObject[] = [
   },
   {
     element: (
+      <ProtectedRoute roles={['delivery']}>
+        <AppLayout />
+      </ProtectedRoute>
+    ),
+    children: [{ path: '/delivery', element: <DeliveryOrdersPage /> }],
+  },
+  {
+    element: (
       <ProtectedRoute roles={['employee', 'admin']}>
         <AppLayout />
       </ProtectedRoute>
@@ -61,6 +71,7 @@ export const routes: RouteObject[] = [
       { path: '/admin/customers', element: <CustomersPage /> },
       { path: '/admin/categories', element: <CatalogCategoriesPage /> },
       { path: '/admin/products', element: <CatalogProductsPage /> },
+      { path: '/admin/delivery', element: <AdminDeliveryPage /> },
     ],
   },
   { path: '*', element: <RootRedirect /> },

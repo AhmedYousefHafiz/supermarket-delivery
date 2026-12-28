@@ -6,6 +6,9 @@ import { isAxiosError } from 'axios';
 import { useTranslation } from 'react-i18next';
 import { getApiErrorMessage } from '../../../core/api/httpClient';
 import { env } from '../../../core/config/env';
+import { MapPicker } from '../../../shared/components/MapPicker';
+import type { LatLng } from '../../../shared/components/MapPicker';
+import { createAddress } from '../../admin/api/addressesApi';
 import { useAuthStore } from '../../../core/stores/authStore';
 import { getCustomerOtpRequired, loginCustomerByMobile, sendOtp, verifyOtp } from '../api/authApi';
 import { MOCK_OTP } from '../mock/mockAuth';
@@ -14,6 +17,23 @@ import { HOME_BY_ROLE } from '../types';
 const MOBILE_PATTERN = /^\+?[\d\s-]{10,16}$/;
 const inputClass =
   'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100';
+
+/** Best-effort city/area from the pin via Google's Geocoder; falls back to a placeholder. */
+async function reverseGeocode(point: LatLng): Promise<{ city: string; area: string }> {
+  const fallback = { city: 'N/A', area: 'N/A' };
+  try {
+    if (!window.google?.maps) return fallback;
+    const { results } = await new google.maps.Geocoder().geocode({ location: point });
+    const parts = results[0]?.address_components ?? [];
+    const find = (...types: string[]) =>
+      parts.find((c) => types.some((type) => c.types.includes(type)))?.long_name;
+    const city = find('locality', 'administrative_area_level_2', 'administrative_area_level_1');
+    const area = find('sublocality', 'sublocality_level_1', 'neighborhood') ?? city;
+    return { city: city ?? fallback.city, area: area ?? fallback.area };
+  } catch {
+    return fallback;
+  }
+}
 
 const errorCode = (error: unknown): string | undefined =>
   isAxiosError<{ error?: { code?: string } }>(error)
@@ -30,6 +50,8 @@ export function CustomerLoginPage() {
   const [code, setCode] = useState('');
   const [fullName, setFullName] = useState('');
   const [needsName, setNeedsName] = useState(false);
+  const [street, setStreet] = useState('');
+  const [location, setLocation] = useState<LatLng | null>(null);
   const [fieldError, setFieldError] = useState<string>();
   const [cooldown, setCooldown] = useState(0);
 
@@ -42,12 +64,29 @@ export function CustomerLoginPage() {
   const config = useQuery({ queryKey: ['auth', 'config'], queryFn: getCustomerOtpRequired });
   const otpRequired = config.data ?? true;
 
+  /** New customers must register a delivery location; it is saved as their default address. */
+  const finish = async (session: Awaited<ReturnType<typeof verifyOtp>>) => {
+    setSession(session);
+    if (needsName && location) {
+      try {
+        const place = await reverseGeocode(location);
+        await createAddress(session.user.id, {
+          city: place.city,
+          area: place.area,
+          street: street.trim(),
+          location: { type: 'Point', coordinates: [location.lng, location.lat] },
+          isDefault: true,
+        });
+      } catch {
+        // The account exists; the customer can still add an address at checkout.
+      }
+    }
+    navigate(HOME_BY_ROLE[session.user.role], { replace: true });
+  };
+
   const direct = useMutation({
     mutationFn: () => loginCustomerByMobile(mobile.trim(), fullName.trim()),
-    onSuccess: (session) => {
-      setSession(session);
-      navigate(HOME_BY_ROLE[session.user.role], { replace: true });
-    },
+    onSuccess: finish,
     onError: (error) => {
       if (errorCode(error) === 'FULL_NAME_REQUIRED') setNeedsName(true);
     },
@@ -64,10 +103,7 @@ export function CustomerLoginPage() {
 
   const verify = useMutation({
     mutationFn: () => verifyOtp(mobile.trim(), code.trim(), fullName.trim()),
-    onSuccess: (session) => {
-      setSession(session);
-      navigate(HOME_BY_ROLE[session.user.role], { replace: true });
-    },
+    onSuccess: finish,
     onError: (error) => {
       if (errorCode(error) === 'FULL_NAME_REQUIRED') setNeedsName(true);
     },
@@ -75,16 +111,25 @@ export function CustomerLoginPage() {
 
   if (user) return <Navigate to={HOME_BY_ROLE[user.role]} replace />;
 
+  const validateNewCustomer = (): boolean => {
+    if (fullName.trim().length < 2) {
+      setFieldError(t('customers.errors.name'));
+      return false;
+    }
+    if (!street.trim() || !location) {
+      setFieldError(t('customerLogin.locationRequired'));
+      return false;
+    }
+    return true;
+  };
+
   const submitMobile = (event: FormEvent) => {
     event.preventDefault();
     if (!MOBILE_PATTERN.test(mobile.trim())) {
       setFieldError(t('customers.errors.mobile'));
       return;
     }
-    if (!otpRequired && needsName && fullName.trim().length < 2) {
-      setFieldError(t('customers.errors.name'));
-      return;
-    }
+    if (!otpRequired && needsName && !validateNewCustomer()) return;
     setFieldError(undefined);
     if (otpRequired) send.mutate();
     else direct.mutate();
@@ -96,13 +141,28 @@ export function CustomerLoginPage() {
       setFieldError(t('customerLogin.errors.code'));
       return;
     }
-    if (needsName && fullName.trim().length < 2) {
-      setFieldError(t('customers.errors.name'));
-      return;
-    }
+    if (needsName && !validateNewCustomer()) return;
     setFieldError(undefined);
     verify.mutate();
   };
+
+  const locationSection = (
+    <div className="space-y-3">
+      <p className="text-sm font-medium text-slate-700">{t('customerLogin.deliveryLocation')}</p>
+      <MapPicker value={location} onChange={setLocation} />
+      <div>
+        <label htmlFor="reg-street" className="text-sm font-medium text-slate-700">
+          {t('customerLogin.addressDetails')}
+        </label>
+        <input
+          id="reg-street"
+          value={street}
+          onChange={(e) => setStreet(e.target.value)}
+          className={inputClass}
+        />
+      </div>
+    </div>
+  );
 
   const apiError = step === 'mobile' ? (direct.error ?? send.error) : (verify.error ?? send.error);
   const showApiError = apiError && errorCode(apiError) !== 'FULL_NAME_REQUIRED';
@@ -150,7 +210,17 @@ export function CustomerLoginPage() {
               />
             </div>
           )}
+          {!otpRequired && needsName && locationSection}
           {fieldError && <p className="text-xs text-red-600">{fieldError}</p>}
+          {!otpRequired && (
+            <button
+              type="button"
+              onClick={() => setNeedsName((v) => !v)}
+              className="text-sm text-brand-700 underline"
+            >
+              {needsName ? t('customerLogin.haveAccount') : t('customerLogin.registerLink')}
+            </button>
+          )}
           <button
             type="submit"
             disabled={send.isPending || direct.isPending || config.isLoading}
@@ -197,6 +267,7 @@ export function CustomerLoginPage() {
               />
             </div>
           )}
+          {needsName && locationSection}
           {fieldError && <p className="text-xs text-red-600">{fieldError}</p>}
           <button
             type="submit"

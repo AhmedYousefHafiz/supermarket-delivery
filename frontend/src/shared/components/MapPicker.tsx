@@ -51,6 +51,28 @@ export function MapPicker({ value, onChange, others = [] }: Props) {
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const hasKey = env.googleMapsApiKey !== '';
+  const [locating, setLocating] = useState(false);
+  const [locateError, setLocateError] = useState<string | null>(null);
+
+  const useMyLocation = () => {
+    if (!navigator.geolocation) {
+      setLocateError(t('map.locateUnsupported'));
+      return;
+    }
+    setLocating(true);
+    setLocateError(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLocating(false);
+        onChange({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+      },
+      () => {
+        setLocating(false);
+        setLocateError(t('map.locateDenied'));
+      },
+      { enableHighAccuracy: true, timeout: 15000 },
+    );
+  };
 
   useEffect(() => {
     if (!hasKey) return;
@@ -115,16 +137,52 @@ export function MapPicker({ value, onChange, others = [] }: Props) {
     );
   }, [ready, others]);
 
+  const locateButton = (
+    <div className="space-y-1">
+      <button
+        type="button"
+        onClick={useMyLocation}
+        disabled={locating}
+        className="rounded-lg border border-brand-600 px-3 py-1.5 text-sm font-medium text-brand-700 hover:bg-brand-50 disabled:opacity-60"
+      >
+        {locating ? t('map.locating') : t('map.useMyLocation')}
+      </button>
+      {value && (
+        <p className="text-xs text-green-700">
+          {t('map.locationSet')}{' '}
+          <a
+            href={`https://www.google.com/maps?q=${value.lat},${value.lng}`}
+            target="_blank"
+            rel="noreferrer"
+            className="underline"
+          >
+            {t('addresses.viewMap')}
+          </a>
+        </p>
+      )}
+      {locateError && <p className="text-xs text-red-600">{locateError}</p>}
+    </div>
+  );
+
   if (!hasKey) {
     return (
-      <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">{t('map.noKey')}</p>
+      <div className="space-y-2">
+        {locateButton}
+        <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">{t('map.noKey')}</p>
+      </div>
     );
   }
   if (failed) {
-    return <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{t('map.failed')}</p>;
+    return (
+      <div className="space-y-2">
+        {locateButton}
+        <p className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{t('map.failed')}</p>
+      </div>
+    );
   }
   return (
-    <div className="space-y-1">
+    <div className="space-y-2">
+      {locateButton}
       <div
         ref={containerRef}
         role="application"

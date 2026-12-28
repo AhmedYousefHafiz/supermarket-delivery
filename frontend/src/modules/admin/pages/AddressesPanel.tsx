@@ -136,16 +136,6 @@ export function AddressesPanel({ customerId }: { customerId: string }) {
     for (const key of ['city', 'area', 'street'] as const) {
       if (!form[key].trim()) next[key] = t('addresses.errors.required');
     }
-    const lat = form.latitude.trim();
-    const lng = form.longitude.trim();
-    if ((lat === '') !== (lng === '')) {
-      next.latitude = t('addresses.errors.bothCoords');
-    } else if (lat !== '') {
-      if (!(Number(lat) >= -90 && Number(lat) <= 90))
-        next.latitude = t('addresses.errors.latitude');
-      if (!(Number(lng) >= -180 && Number(lng) <= 180))
-        next.longitude = t('addresses.errors.longitude');
-    }
     setErrors(next);
     if (Object.keys(next).length === 0) save.mutate();
   };
@@ -272,7 +262,7 @@ export function AddressesPanel({ customerId }: { customerId: string }) {
         <h3 className="text-sm font-semibold">
           {editing ? t('addresses.edit') : t('addresses.add')}
         </h3>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4">
           {field('label', t('addresses.label'))}
           {field('city', t('addresses.city'))}
           {field('area', t('addresses.area'))}
@@ -281,8 +271,6 @@ export function AddressesPanel({ customerId }: { customerId: string }) {
           {field('floor', t('addresses.floor'))}
           {field('apartment', t('addresses.apartment'))}
           {field('landmark', t('addresses.landmark'))}
-          {field('latitude', t('addresses.latitude'), 'ltr')}
-          {field('longitude', t('addresses.longitude'), 'ltr')}
         </div>
         <MapPicker
           value={point}

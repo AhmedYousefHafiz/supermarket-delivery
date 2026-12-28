@@ -25,13 +25,27 @@ export const placeOrderSchema = z
       .regex(/^[a-f\d]{24}$/i)
       .optional(),
     addressText: z.string().trim().min(5).max(400).optional(),
+    /** The customer's shared (current) location; overrides the saved address's pin. */
+    location: z
+      .object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) })
+      .optional(),
   })
   .strict()
-  .refine((v) => v.addressId || v.addressText, {
-    message: 'Provide addressId or addressText',
+  .refine((v) => v.addressId || v.addressText || v.location, {
+    message: 'Provide addressId, addressText or location',
     path: ['addressId'],
   });
 
+export const assignOrderSchema = z
+  .object({
+    deliveryUserId: z
+      .string()
+      .regex(/^[a-f\d]{24}$/i)
+      .nullable(),
+  })
+  .strict();
+
+export type AssignOrderInput = z.infer<typeof assignOrderSchema>;
 export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;
 export type ListOrdersQuery = z.infer<typeof listOrdersQuerySchema>;
 export type UpdateOrderStatusInput = z.infer<typeof updateOrderStatusSchema>;

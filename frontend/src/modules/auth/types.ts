@@ -1,4 +1,4 @@
-export type UserRole = 'customer' | 'employee' | 'admin';
+export type UserRole = 'customer' | 'employee' | 'admin' | 'delivery';
 
 export interface AuthUser {
   id: string;
@@ -17,4 +17,5 @@ export const HOME_BY_ROLE: Record<UserRole, string> = {
   customer: '/customer',
   employee: '/employee',
   admin: '/admin',
+  delivery: '/delivery',
 };

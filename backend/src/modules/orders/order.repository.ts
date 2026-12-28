@@ -21,7 +21,10 @@ export type NewOrder = Pick<IOrder, 'customerId' | 'itemsText' | 'address' | 'so
 
 export class OrderRepository {
   findById(id: string): Promise<OrderDoc | null> {
-    return OrderModel.findById(id).populate('customerId', 'fullName mobile code').exec();
+    return OrderModel.findById(id)
+      .populate('customerId', 'fullName mobile code')
+      .populate('assignedTo', 'fullName')
+      .exec();
   }
 
   findByExternalId(externalId: string): Promise<OrderDoc | null> {
@@ -47,6 +50,7 @@ export class OrderRepository {
         .skip(skipOf(pagination))
         .limit(pagination.limit)
         .populate('customerId', 'fullName mobile code')
+        .populate('assignedTo', 'fullName')
         .exec(),
       OrderModel.countDocuments(filter).exec(),
     ]);

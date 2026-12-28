@@ -40,7 +40,10 @@ export class AuthController {
         id: result.user.id,
         email: result.user.email,
         fullName: result.user.fullName,
-        role: result.user.role === 'admin' ? 'admin' : 'employee',
+        role:
+          result.user.role === 'admin' || result.user.role === 'delivery'
+            ? result.user.role
+            : 'employee',
       },
     });
   };

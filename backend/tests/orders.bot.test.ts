@@ -140,7 +140,7 @@ describe('staff orders API', () => {
 
   it('requires authentication and lists with filters', async () => {
     await request(app).get('/api/v1/orders').expect(401);
-    const all = await request(app).get('/api/v1/orders').set(bearer(tokens.delivery)).expect(200);
+    const all = await request(app).get('/api/v1/orders').set(bearer(tokens.sales)).expect(200);
     expect(all.body.data[0].customer.fullName).toBe('Mona');
     const byName = await request(app).get('/api/v1/orders?q=mona').set(bearer(tokens.sales));
     expect(byName.body.data).toHaveLength(1);
@@ -148,6 +148,32 @@ describe('staff orders API', () => {
       .get('/api/v1/orders?status=delivered')
       .set(bearer(tokens.sales));
     expect(delivered.body.data).toHaveLength(0);
+  });
+
+  it('serves the admin overview from real orders and restricts it to admins/managers', async () => {
+    const branch = (await createBranch('B'))._id;
+    await createEmployee('admin', 'admin@example.com', [branch]);
+    await request(app).get('/api/v1/orders/overview').set(bearer(tokens.sales)).expect(403);
+    await OrderModel.updateOne(
+      { _id: orderId },
+      { items: [{ productId: new ProductModel()._id, nameAr: 'x', price: 10, quantity: 3 }] },
+    );
+    await ProductModel.create({
+      nameAr: 'قليل',
+      categoryId: new CategoryModel()._id,
+      price: 5,
+      stock: 2,
+    });
+    const res = await request(app)
+      .get('/api/v1/orders/overview')
+      .set(bearer(await tokenFor(app, 'admin@example.com')))
+      .expect(200);
+    const { kpis, weeklyOrders, lowStock, recentOrders } = res.body.data;
+    expect(kpis).toMatchObject({ ordersToday: 1, revenueToday: 30, activeDrivers: 1 });
+    expect(weeklyOrders).toHaveLength(7);
+    expect(weeklyOrders[6].orders).toBe(1);
+    expect(lowStock[0]).toMatchObject({ nameAr: 'قليل', remaining: 2 });
+    expect(recentOrders[0].id).toBe(orderId);
   });
 
   it('lets sales update status but not delivery, and locks terminal states', async () => {
@@ -230,6 +256,25 @@ describe('customer orders', () => {
         addressId: foreign.id,
       });
       expect(denied.status).toBe(404);
+    });
+
+    it('stores a shared location, with or without a typed address', async () => {
+      await seedDefaultCategories();
+      const category = await CategoryModel.findOne().lean();
+      const product = await ProductModel.create({
+        nameAr: 'سكر',
+        categoryId: category!._id,
+        price: 28,
+        stock: 5,
+      });
+      const session = await customerSession(app, sms, '01012345678');
+      const items = [{ productId: product.id, quantity: 1 }];
+      const res = await place(session.accessToken, { items, location: { lat: 30.05, lng: 31.23 } });
+      expect(res.status).toBe(201);
+      expect(res.body.data.address.location.coordinates).toEqual([31.23, 30.05]);
+      expect(res.body.data.address.text).toContain('Shared location');
+      const bad = await place(session.accessToken, { items, location: { lat: 99, lng: 0 } });
+      expect(bad.status).toBe(422);
     });
 
     it('rejects oversells and restores stock when the order is cancelled', async () => {

@@ -7,6 +7,8 @@ import { cartTotal, useCartStore } from '../../../core/stores/cartStore';
 import { useAuthStore } from '../../../core/stores/authStore';
 import { useUiStore } from '../../../core/stores/uiStore';
 import { formatCurrency } from '../../../shared/format';
+import { MapPicker } from '../../../shared/components/MapPicker';
+import type { LatLng } from '../../../shared/components/MapPicker';
 import { listAddresses } from '../../admin/api/addressesApi';
 import { placeOrder } from '../api/customerApi';
 
@@ -18,6 +20,7 @@ export function CartPage() {
   const { lines, setQuantity, clear } = useCartStore();
   const [addressId, setAddressId] = useState('');
   const [addressText, setAddressText] = useState('');
+  const [location, setLocation] = useState<LatLng | null>(null);
   const [placed, setPlaced] = useState<string | null>(null);
 
   const { data: addresses = [] } = useQuery({
@@ -33,6 +36,7 @@ export function CartPage() {
       placeOrder({
         items: lines.map((l) => ({ productId: l.product.id, quantity: l.quantity })),
         ...(useSaved ? { addressId: selectedId } : { addressText: addressText.trim() }),
+        ...(location ? { location } : {}),
       }),
     onSuccess: (order) => {
       setPlaced(order.code);
@@ -57,7 +61,8 @@ export function CartPage() {
   }
 
   const canSubmit =
-    lines.length > 0 && (useSaved ? Boolean(selectedId) : addressText.trim().length >= 5);
+    lines.length > 0 &&
+    (useSaved ? Boolean(selectedId) : addressText.trim().length >= 5 || location !== null);
 
   return (
     <div className="space-y-4">
@@ -134,6 +139,7 @@ export function CartPage() {
                 className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2"
               />
             )}
+            <MapPicker value={location} onChange={setLocation} />
           </section>
 
           {mutation.isError && (

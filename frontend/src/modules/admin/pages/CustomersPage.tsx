@@ -37,6 +37,8 @@ export function CustomersPage() {
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<Customer | null>(null);
+  const [adding, setAdding] = useState(false);
+  const showForm = adding || editing !== null;
   const [form, setForm] = useState<FormState>(EMPTY);
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
 
@@ -46,6 +48,7 @@ export function CustomersPage() {
   });
 
   const reset = () => {
+    setAdding(false);
     setEditing(null);
     setForm(EMPTY);
     setErrors({});
@@ -77,8 +80,17 @@ export function CustomersPage() {
     },
   });
 
+  const startAdd = () => {
+    save.reset();
+    setEditing(null);
+    setForm(EMPTY);
+    setErrors({});
+    setAdding(true);
+  };
+
   const startEdit = (customer: Customer) => {
     save.reset();
+    setAdding(false);
     setEditing(customer);
     setErrors({});
     setForm({
@@ -124,136 +136,155 @@ export function CustomersPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold">{t('customers.title')}</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">{t('customers.title')}</h1>
+        <button
+          type="button"
+          onClick={startAdd}
+          className="rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
+        >
+          + {t('customers.addNew')}
+        </button>
+      </div>
 
-      <form
-        onSubmit={handleSubmit}
-        noValidate
-        className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
-      >
-        <h2 className="font-semibold">
-          {editing ? t('customers.edit', { code: editing.code }) : t('customers.add')}
-        </h2>
-        <div className="grid gap-4 sm:grid-cols-2">
-          {field('fullName', t('customers.fullName'))}
-          {field('mobile', t('customers.mobile'), 'ltr')}
-          {field('email', t('customers.email'), 'ltr')}
-          {field('alternativeMobile', t('customers.alternativeMobile'), 'ltr')}
-          {editing && (
-            <div>
-              <label htmlFor="customer-status" className="text-sm font-medium text-slate-700">
-                {t('customers.status')}
-              </label>
-              <select
-                id="customer-status"
-                value={form.status}
-                onChange={(e) => setForm({ ...form, status: e.target.value as CustomerStatus })}
-                className={inputClass}
-              >
-                {STATUSES.map((s) => (
-                  <option key={s} value={s}>
-                    {t(`customers.statuses.${s}`)}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-        </div>
-
-        {save.isError && (
-          <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
-            {getApiErrorMessage(save.error, t('common.error'))}
-          </p>
-        )}
-
-        <div className="flex gap-2">
-          <button
-            type="submit"
-            disabled={save.isPending}
-            className="rounded-lg bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
-          >
-            {editing ? t('customers.save') : t('customers.create')}
-          </button>
-          {editing && (
-            <button
-              type="button"
-              onClick={reset}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100"
+      <div className={showForm ? 'grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_26rem]' : ''}>
+        <section className="space-y-3">
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => {
+              setQ(e.target.value);
+              setPage(1);
+            }}
+            placeholder={t('customers.search')}
+            aria-label={t('customers.search')}
+            className={inputClass}
+          />
+          <QueryState isLoading={isLoading} isError={isError}>
+            {data && (
+              <>
+                {data.items.length === 0 ? (
+                  <p className="py-6 text-center text-slate-500">{t('customers.empty')}</p>
+                ) : (
+                  <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+                    {data.items.map((c) => (
+                      <li
+                        key={c.id}
+                        className="flex items-center justify-between gap-3 p-3 text-sm"
+                      >
+                        <div>
+                          <p className="font-semibold">{c.fullName}</p>
+                          <p dir="ltr" className="text-start text-slate-500">
+                            {c.mobile} · {c.code}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold">
+                            {t(`customers.statuses.${c.status}`)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => startEdit(c)}
+                            className="rounded-lg border border-slate-300 px-3 py-1 hover:bg-slate-100"
+                          >
+                            {t('customers.editAction')}
+                          </button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <div className="flex items-center justify-between text-sm">
+                  <button
+                    type="button"
+                    disabled={page <= 1}
+                    onClick={() => setPage(page - 1)}
+                    className="rounded-lg border border-slate-300 px-3 py-1 disabled:opacity-50"
+                  >
+                    {t('customers.prev')}
+                  </button>
+                  <span>{t('customers.pageOf', { page, total: data.totalPages })}</span>
+                  <button
+                    type="button"
+                    disabled={page >= data.totalPages}
+                    onClick={() => setPage(page + 1)}
+                    className="rounded-lg border border-slate-300 px-3 py-1 disabled:opacity-50"
+                  >
+                    {t('customers.next')}
+                  </button>
+                </div>
+              </>
+            )}
+          </QueryState>
+        </section>
+        {showForm && (
+          <div className="space-y-6 lg:sticky lg:top-20">
+            <form
+              onSubmit={handleSubmit}
+              noValidate
+              className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
             >
-              {t('customers.cancel')}
-            </button>
-          )}
-        </div>
-      </form>
-
-      {editing && <AddressesPanel key={editing.id} customerId={editing.id} />}
-
-      <section className="space-y-3">
-        <input
-          type="search"
-          value={q}
-          onChange={(e) => {
-            setQ(e.target.value);
-            setPage(1);
-          }}
-          placeholder={t('customers.search')}
-          aria-label={t('customers.search')}
-          className={inputClass}
-        />
-        <QueryState isLoading={isLoading} isError={isError}>
-          {data && (
-            <>
-              {data.items.length === 0 ? (
-                <p className="py-6 text-center text-slate-500">{t('customers.empty')}</p>
-              ) : (
-                <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
-                  {data.items.map((c) => (
-                    <li key={c.id} className="flex items-center justify-between gap-3 p-3 text-sm">
-                      <div>
-                        <p className="font-semibold">{c.fullName}</p>
-                        <p dir="ltr" className="text-start text-slate-500">
-                          {c.mobile} · {c.code}
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold">
-                          {t(`customers.statuses.${c.status}`)}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => startEdit(c)}
-                          className="rounded-lg border border-slate-300 px-3 py-1 hover:bg-slate-100"
-                        >
-                          {t('customers.editAction')}
-                        </button>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <div className="flex items-center justify-between text-sm">
-                <button
-                  type="button"
-                  disabled={page <= 1}
-                  onClick={() => setPage(page - 1)}
-                  className="rounded-lg border border-slate-300 px-3 py-1 disabled:opacity-50"
-                >
-                  {t('customers.prev')}
-                </button>
-                <span>{t('customers.pageOf', { page, total: data.totalPages })}</span>
-                <button
-                  type="button"
-                  disabled={page >= data.totalPages}
-                  onClick={() => setPage(page + 1)}
-                  className="rounded-lg border border-slate-300 px-3 py-1 disabled:opacity-50"
-                >
-                  {t('customers.next')}
-                </button>
+              <h2 className="font-semibold">
+                {editing ? t('customers.edit', { code: editing.code }) : t('customers.add')}
+              </h2>
+              <div className="grid gap-4">
+                {field('fullName', t('customers.fullName'))}
+                {field('mobile', t('customers.mobile'), 'ltr')}
+                {field('email', t('customers.email'), 'ltr')}
+                {field('alternativeMobile', t('customers.alternativeMobile'), 'ltr')}
+                {editing && (
+                  <div>
+                    <label htmlFor="customer-status" className="text-sm font-medium text-slate-700">
+                      {t('customers.status')}
+                    </label>
+                    <select
+                      id="customer-status"
+                      value={form.status}
+                      onChange={(e) =>
+                        setForm({ ...form, status: e.target.value as CustomerStatus })
+                      }
+                      className={inputClass}
+                    >
+                      {STATUSES.map((s) => (
+                        <option key={s} value={s}>
+                          {t(`customers.statuses.${s}`)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
               </div>
-            </>
-          )}
-        </QueryState>
-      </section>
+
+              {save.isError && (
+                <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+                  {getApiErrorMessage(save.error, t('common.error'))}
+                </p>
+              )}
+
+              <div className="flex gap-2">
+                <button
+                  type="submit"
+                  disabled={save.isPending}
+                  className="rounded-lg bg-brand-600 px-4 py-2 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+                >
+                  {editing ? t('customers.save') : t('customers.create')}
+                </button>
+                {showForm && (
+                  <button
+                    type="button"
+                    onClick={reset}
+                    className="rounded-lg border border-slate-300 px-4 py-2 text-sm hover:bg-slate-100"
+                  >
+                    {t('customers.cancel')}
+                  </button>
+                )}
+              </div>
+            </form>
+
+            {editing && <AddressesPanel key={editing.id} customerId={editing.id} />}
+          </div>
+        )}
+      </div>
     </div>
   );
 }

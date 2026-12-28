@@ -11,10 +11,17 @@ import type { AuditService, RequestContext } from '../audit/audit.service.js';
 import { AddressModel } from '../addresses/address.model.js';
 import type { AddressDoc } from '../addresses/address.model.js';
 import { ProductModel } from '../catalog/catalog.model.js';
+import { UserModel } from '../users/user.model.js';
 import { CustomerModel } from '../customers/customer.model.js';
+import { OrderModel } from './order.model.js';
 import type { IOrder, IOrderItem, OrderDoc } from './order.model.js';
 import type { OrderRepository } from './order.repository.js';
-import type { ListOrdersQuery, PlaceOrderInput, UpdateOrderStatusInput } from './order.schema.js';
+import type {
+  AssignOrderInput,
+  ListOrdersQuery,
+  PlaceOrderInput,
+  UpdateOrderStatusInput,
+} from './order.schema.js';
 
 interface PopulatedCustomer {
   _id: Types.ObjectId;
@@ -22,6 +29,13 @@ interface PopulatedCustomer {
   mobile: string;
   code: string;
 }
+
+const assignedIdOf = (order: OrderDoc): string | undefined => {
+  if (!order.assignedTo) return undefined;
+  return order.populated('assignedTo') !== undefined
+    ? (order.assignedTo as unknown as { _id: Types.ObjectId })._id.toString()
+    : order.assignedTo.toString();
+};
 
 export const toPublicOrder = (order: OrderDoc) => {
   const populated = order.populated('customerId') !== undefined;
@@ -44,6 +58,15 @@ export const toPublicOrder = (order: OrderDoc) => {
       text: order.address.text,
       location: order.address.location,
     },
+    assignedTo: order.assignedTo
+      ? {
+          id: assignedIdOf(order)!,
+          fullName:
+            order.populated('assignedTo') !== undefined
+              ? (order.assignedTo as unknown as { fullName: string }).fullName
+              : undefined,
+        }
+      : null,
     customer: customer
       ? { id: customer._id.toString(), fullName: customer.fullName, mobile: customer.mobile }
       : { id: order.customerId.toString() },
@@ -64,6 +87,12 @@ export const addressText = (a: AddressDoc): string =>
     .filter(Boolean)
     .join(', ');
 
+const OVERVIEW_TZ = 'Africa/Cairo';
+const LOW_STOCK_THRESHOLD = 20;
+const orderTotal = {
+  $sum: { $map: { input: '$items', as: 'i', in: { $multiply: ['$$i.price', '$$i.quantity'] } } },
+};
+
 const TERMINAL = new Set(['delivered', 'cancelled']);
 
 export class OrderService {
@@ -72,8 +101,9 @@ export class OrderService {
     private readonly audit: AuditService,
   ) {}
 
-  async list(query: ListOrdersQuery) {
+  async list(query: ListOrdersQuery, actor: Actor) {
     const filter: QueryFilter<IOrder> = {};
+    if (actor.role === 'delivery') filter.assignedTo = actor.sub;
     if (query.status) filter.status = query.status;
     if (query.q) {
       const regex = new RegExp(escapeRegex(query.q), 'i');
@@ -89,6 +119,125 @@ export class OrderService {
     }
     const page = await this.orders.list(filter, query);
     return { items: page.items.map(toPublicOrder), meta: paginationMeta(query, page.total) };
+  }
+
+  /** Dashboard figures for admins; the "day" boundary follows the store's timezone. */
+  async overview() {
+    const dayStart = (daysAgo: number) => ({
+      $dateSubtract: {
+        startDate: { $dateTrunc: { date: '$$NOW', unit: 'day', timezone: OVERVIEW_TZ } },
+        unit: 'day',
+        amount: daysAgo,
+        timezone: OVERVIEW_TZ,
+      },
+    });
+    const [facets] = await OrderModel.aggregate<{
+      today: { orders: number; revenue: number }[];
+      weekly: { _id: string; orders: number }[];
+      delivery: { avgMs: number }[];
+      drivers: { _id: unknown; orders: number; delivered: number }[];
+    }>([
+      {
+        $facet: {
+          today: [
+            {
+              $match: {
+                $expr: { $gte: ['$createdAt', dayStart(0)] },
+                status: { $ne: 'cancelled' },
+              },
+            },
+            { $group: { _id: null, orders: { $sum: 1 }, revenue: { $sum: orderTotal } } },
+          ],
+          weekly: [
+            {
+              $match: {
+                $expr: { $gte: ['$createdAt', dayStart(6)] },
+                status: { $ne: 'cancelled' },
+              },
+            },
+            {
+              $group: {
+                _id: {
+                  $dateToString: { date: '$createdAt', format: '%Y-%m-%d', timezone: OVERVIEW_TZ },
+                },
+                orders: { $sum: 1 },
+              },
+            },
+          ],
+          drivers: [
+            {
+              $match: {
+                $expr: { $gte: ['$createdAt', dayStart(0)] },
+                status: { $ne: 'cancelled' },
+                assignedTo: { $exists: true, $ne: null },
+              },
+            },
+            {
+              $group: {
+                _id: '$assignedTo',
+                orders: { $sum: 1 },
+                delivered: { $sum: { $cond: [{ $eq: ['$status', 'delivered'] }, 1, 0] } },
+              },
+            },
+          ],
+          delivery: [
+            { $match: { status: 'delivered' } },
+            { $group: { _id: null, avgMs: { $avg: { $subtract: ['$updatedAt', '$createdAt'] } } } },
+          ],
+        },
+      },
+    ]);
+
+    const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: OVERVIEW_TZ });
+    const counts = new Map((facets?.weekly ?? []).map((d) => [d._id, d.orders]));
+    const weekly = Array.from({ length: 7 }, (_, i) => {
+      const date = fmt.format(new Date(Date.now() - (6 - i) * 86_400_000));
+      return { date, orders: counts.get(date) ?? 0 };
+    });
+
+    const [driverUsers, lowStock, recent] = await Promise.all([
+      UserModel.find({ role: 'delivery', isActive: true }).select('fullName').lean(),
+      ProductModel.find({ isActive: true, stock: { $lte: LOW_STOCK_THRESHOLD } })
+        .sort({ stock: 1 })
+        .limit(8)
+        .lean(),
+      this.orders.list({}, { page: 1, limit: 5 }),
+    ]);
+
+    const perDriver = new Map((facets?.drivers ?? []).map((d) => [String(d._id), d]));
+    const driversToday = driverUsers
+      .map((u) => {
+        const stats = perDriver.get(u._id.toString());
+        const orders = stats?.orders ?? 0;
+        const delivered = stats?.delivered ?? 0;
+        return {
+          id: u._id.toString(),
+          fullName: u.fullName,
+          orders,
+          delivered,
+          active: orders - delivered,
+        };
+      })
+      .sort((a, b) => b.orders - a.orders || a.fullName.localeCompare(b.fullName));
+    const activeDrivers = driverUsers.length;
+
+    return {
+      kpis: {
+        ordersToday: facets?.today[0]?.orders ?? 0,
+        revenueToday: facets?.today[0]?.revenue ?? 0,
+        activeDrivers,
+        avgDeliveryMinutes: Math.round((facets?.delivery[0]?.avgMs ?? 0) / 60_000),
+      },
+      weeklyOrders: weekly,
+      driversToday,
+      lowStock: lowStock.map((p) => ({
+        id: p._id.toString(),
+        nameAr: p.nameAr,
+        nameEn: p.nameEn,
+        remaining: p.stock,
+      })),
+      recentOrders: recent.items.map(toPublicOrder),
+    };
   }
 
   /** A customer's own orders, newest first; never exposes anyone else's. */
@@ -123,7 +272,14 @@ export class OrderService {
       }
       address = { addressId: saved._id, text: addressText(saved), location: saved.location };
     } else {
-      address = { text: input.addressText! };
+      address = {
+        text:
+          input.addressText ??
+          `Shared location (${input.location!.lat.toFixed(5)}, ${input.location!.lng.toFixed(5)})`,
+      };
+    }
+    if (input.location) {
+      address.location = { type: 'Point', coordinates: [input.location.lng, input.location.lat] };
     }
 
     const items = products.map((p) => ({
@@ -190,10 +346,42 @@ export class OrderService {
     }
   }
 
-  async getById(id: string) {
+  async getById(id: string, actor: Actor) {
+    const order = await this.orders.findById(id);
+    if (!order || (actor.role === 'delivery' && assignedIdOf(order) !== actor.sub)) {
+      throw new NotFoundError('Order not found');
+    }
+    return toPublicOrder(order);
+  }
+
+  /** Assigns (or unassigns with null) a delivery person; only active delivery users qualify. */
+  async assign(actor: Actor, id: string, input: AssignOrderInput, ctx: RequestContext) {
     const order = await this.orders.findById(id);
     if (!order) throw new NotFoundError('Order not found');
-    return toPublicOrder(order);
+    if (TERMINAL.has(order.status)) {
+      throw new BadRequestError(`A ${order.status} order cannot be reassigned`);
+    }
+    if (input.deliveryUserId) {
+      const driver = await UserModel.findById(input.deliveryUserId).exec();
+      if (!driver || driver.role !== 'delivery' || !driver.isActive) {
+        throw new BadRequestError('Choose an active delivery person');
+      }
+      order.assignedTo = driver._id;
+    } else {
+      order.assignedTo = undefined;
+    }
+    await order.save();
+    await this.audit.record({
+      action: 'order.assigned',
+      actorKind: 'employee',
+      actorId: actor.sub,
+      targetType: 'order',
+      targetId: order._id,
+      metadata: { assignedTo: input.deliveryUserId },
+      ...ctx,
+    });
+    const fresh = await this.orders.findById(id);
+    return toPublicOrder(fresh!);
   }
 
   async updateStatus(actor: Actor, id: string, input: UpdateOrderStatusInput, ctx: RequestContext) {

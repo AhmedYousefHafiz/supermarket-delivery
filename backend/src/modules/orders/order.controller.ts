@@ -2,7 +2,12 @@ import type { Request, Response } from 'express';
 import { sendSuccess } from '../../core/http/apiResponse.js';
 import { validated } from '../../core/middleware/validate.js';
 import { requestContext } from '../audit/audit.service.js';
-import type { ListOrdersQuery, PlaceOrderInput, UpdateOrderStatusInput } from './order.schema.js';
+import type {
+  AssignOrderInput,
+  ListOrdersQuery,
+  PlaceOrderInput,
+  UpdateOrderStatusInput,
+} from './order.schema.js';
 import type { OrderService } from './order.service.js';
 
 type IdParams = { id: string };
@@ -11,8 +16,15 @@ export class OrderController {
   constructor(private readonly service: OrderService) {}
 
   list = async (_req: Request, res: Response): Promise<void> => {
-    const { items, meta } = await this.service.list(validated<unknown, ListOrdersQuery>(res).query);
+    const { items, meta } = await this.service.list(
+      validated<unknown, ListOrdersQuery>(res).query,
+      res.locals.auth!,
+    );
     sendSuccess(res, items, { meta });
+  };
+
+  overview = async (_req: Request, res: Response): Promise<void> => {
+    sendSuccess(res, await this.service.overview());
   };
 
   mine = async (_req: Request, res: Response): Promise<void> => {
@@ -29,7 +41,18 @@ export class OrderController {
   get = async (_req: Request, res: Response): Promise<void> => {
     sendSuccess(
       res,
-      await this.service.getById(validated<unknown, unknown, IdParams>(res).params.id),
+      await this.service.getById(
+        validated<unknown, unknown, IdParams>(res).params.id,
+        res.locals.auth!,
+      ),
+    );
+  };
+
+  assign = async (req: Request, res: Response): Promise<void> => {
+    const { body, params } = validated<AssignOrderInput, unknown, IdParams>(res);
+    sendSuccess(
+      res,
+      await this.service.assign(res.locals.auth!, params.id, body, requestContext(req)),
     );
   };
 

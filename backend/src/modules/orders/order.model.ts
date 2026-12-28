@@ -40,6 +40,8 @@ export interface IOrder {
   items: IOrderItem[];
   address: IOrderAddress;
   status: OrderStatus;
+  /** Delivery person responsible for this order; delivery staff see only their own. */
+  assignedTo?: Types.ObjectId;
   source: OrderSource;
   /** WhatsApp message id; makes webhook redeliveries idempotent. */
   externalId?: string;
@@ -81,6 +83,7 @@ const orderSchema = new Schema<IOrder>(
       required: true,
     },
     status: { type: String, enum: ORDER_STATUSES, default: 'pending', required: true },
+    assignedTo: { type: Schema.Types.ObjectId, ref: 'User' },
     source: { type: String, enum: ORDER_SOURCES, required: true },
     externalId: { type: String, maxlength: 200 },
   },
@@ -93,6 +96,7 @@ orderSchema.index(
 );
 orderSchema.index({ status: 1, createdAt: -1 });
 orderSchema.index({ customerId: 1, createdAt: -1 });
+orderSchema.index({ assignedTo: 1, createdAt: -1 });
 orderSchema.index({ 'items.productId': 1 });
 
 export const OrderModel = model<IOrder>('Order', orderSchema);

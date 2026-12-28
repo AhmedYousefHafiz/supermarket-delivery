@@ -4,13 +4,17 @@ const NAMES: Record<UserRole, string> = {
   customer: 'Mona Hassan',
   employee: 'Omar Khaled',
   admin: 'Layla Ibrahim',
+  delivery: 'Karim Adel',
 };
 
 /** Demo-only login: the role is derived from the email prefix; no credentials are stored. */
 export async function mockLogin(email: string, password: string): Promise<LoginResult> {
   await new Promise((resolve) => setTimeout(resolve, 400));
   const role = email.split('@')[0]?.toLowerCase();
-  if (password.length < 8 || (role !== 'customer' && role !== 'employee' && role !== 'admin')) {
+  if (
+    password.length < 8 ||
+    (role !== 'customer' && role !== 'employee' && role !== 'admin' && role !== 'delivery')
+  ) {
     throw new Error('Invalid email or password');
   }
   return {

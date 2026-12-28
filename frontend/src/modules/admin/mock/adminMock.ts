@@ -1,6 +1,4 @@
-import type { Localized } from '../../../core/i18n/languages';
-import type { QueueOrder } from '../../employee/mock/employeeMock';
-import { employeeOrdersMock } from '../../employee/mock/employeeMock';
+import type { StaffOrder } from '../../employee/api/ordersApi';
 
 export interface AdminOverview {
   kpis: {
@@ -9,26 +7,44 @@ export interface AdminOverview {
     activeDrivers: number;
     avgDeliveryMinutes: number;
   };
-  weeklyOrders: { day: 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun'; orders: number }[];
-  lowStock: { id: string; name: Localized; remaining: number }[];
-  recentOrders: QueueOrder[];
+  /** `date` is YYYY-MM-DD in the store's timezone. */
+  weeklyOrders: { date: string; orders: number }[];
+  driversToday: {
+    id: string;
+    fullName: string;
+    orders: number;
+    delivered: number;
+    active: number;
+  }[];
+  lowStock: { id: string; nameAr: string; nameEn?: string; remaining: number }[];
+  recentOrders: StaffOrder[];
 }
 
 export const adminOverviewMock: AdminOverview = {
   kpis: { ordersToday: 248, revenueToday: 58230, activeDrivers: 14, avgDeliveryMinutes: 32 },
-  weeklyOrders: [
-    { day: 'sat', orders: 212 },
-    { day: 'sun', orders: 198 },
-    { day: 'mon', orders: 176 },
-    { day: 'tue', orders: 189 },
-    { day: 'wed', orders: 231 },
-    { day: 'thu', orders: 264 },
-    { day: 'fri', orders: 248 },
+  weeklyOrders: [212, 198, 176, 189, 231, 264, 248].map((orders, i) => ({
+    date: new Date(Date.UTC(2026, 0, 3 + i)).toISOString().slice(0, 10),
+    orders,
+  })),
+  driversToday: [
+    { id: 'd1', fullName: 'Omar Khaled', orders: 9, delivered: 6, active: 3 },
+    { id: 'd2', fullName: 'Karim Adel', orders: 7, delivered: 7, active: 0 },
   ],
   lowStock: [
-    { id: 's1', name: { en: 'Full-fat Milk', ar: 'لبن كامل الدسم' }, remaining: 12 },
-    { id: 's2', name: { en: 'Baladi Bread', ar: 'عيش بلدي' }, remaining: 20 },
-    { id: 's3', name: { en: 'Eggs (30)', ar: 'بيض (30)' }, remaining: 7 },
+    { id: 's1', nameAr: 'لبن كامل الدسم', nameEn: 'Full-fat Milk', remaining: 12 },
+    { id: 's2', nameAr: 'عيش بلدي', nameEn: 'Baladi Bread', remaining: 20 },
+    { id: 's3', nameAr: 'بيض (30)', nameEn: 'Eggs (30)', remaining: 7 },
   ],
-  recentOrders: employeeOrdersMock.slice(0, 4),
+  recentOrders: [
+    {
+      id: 'o1',
+      code: 'ORD-DEMO01',
+      status: 'pending',
+      source: 'app',
+      itemsText: '2 × Milk',
+      address: { text: 'Nasr City' },
+      customer: { id: 'c1', fullName: 'Mona Hassan', mobile: '+201012345678' },
+      createdAt: new Date().toISOString(),
+    },
+  ],
 };

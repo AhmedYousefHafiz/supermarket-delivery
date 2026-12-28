@@ -258,6 +258,24 @@ export const openApiDocument = {
         },
       },
     },
+    '/orders/{id}/assignment': {
+      patch: {
+        tags: ['Orders'],
+        summary: 'Assign an order to a delivery person, or null to unassign (admin, manager)',
+        security: bearer,
+        parameters: [idParam('id')],
+        responses: { '200': ok('Updated order', { type: 'object' }), ...common },
+      },
+    },
+    '/orders/overview': {
+      get: {
+        tags: ['Orders'],
+        summary:
+          'Dashboard figures: today KPIs, last 7 days, low stock, recent orders (admin, manager)',
+        security: bearer,
+        responses: { '200': ok('Overview', { type: 'object' }), ...common },
+      },
+    },
     '/catalog/images': {
       post: {
         tags: ['Catalog'],

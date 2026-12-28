@@ -26,12 +26,15 @@
     "adminCustomers": "Customers",
     "basket": "Basket",
     "adminCategories": "Categories",
-    "adminProducts": "Products"
+    "adminProducts": "Products",
+    "myDeliveries": "My deliveries",
+    "adminDelivery": "Delivery team"
   },
   "roles": {
     "customer": "Customer",
     "employee": "Employee",
-    "admin": "Admin"
+    "admin": "Admin",
+    "delivery": "Delivery"
   },
   "status": {
     "pending": "Pending",
@@ -111,7 +114,14 @@
       "fri": "Fri",
       "sat": "Sat",
       "sun": "Sun"
-    }
+    },
+    "noLowStock": "Nothing is running low.",
+    "driversToday": "Today's orders per driver",
+    "noDrivers": "No active delivery people.",
+    "driver": "Driver",
+    "driverOrders": "Assigned",
+    "driverDelivered": "Delivered",
+    "driverActive": "In progress"
   },
   "customers": {
     "title": "Customers",
@@ -139,7 +149,8 @@
     "errors": {
       "name": "Enter the customer's full name",
       "mobile": "Enter a valid Egyptian mobile number"
-    }
+    },
+    "addNew": "Add new customer"
   },
   "addresses": {
     "title": "Delivery locations",
@@ -160,21 +171,21 @@
     "floor": "Floor",
     "apartment": "Apartment",
     "landmark": "Landmark",
-    "latitude": "Latitude",
-    "longitude": "Longitude",
     "viewMap": "View on map",
     "errors": {
-      "required": "This field is required",
-      "latitude": "Latitude must be between -90 and 90",
-      "longitude": "Longitude must be between -180 and 180",
-      "bothCoords": "Enter both latitude and longitude, or neither"
+      "required": "This field is required"
     }
   },
   "map": {
     "label": "Location map",
     "hint": "Click the map or drag the pin to set the delivery location.",
-    "noKey": "Google Maps is not configured. Set VITE_GOOGLE_MAPS_API_KEY to enable the map; you can still enter coordinates manually.",
-    "failed": "Google Maps could not be loaded. Check the API key and its referrer restrictions."
+    "noKey": "Google Maps is not configured (set VITE_GOOGLE_MAPS_API_KEY), but you can still share your current location.",
+    "failed": "Google Maps could not be loaded. Check the API key and its referrer restrictions.",
+    "useMyLocation": "📍 Use my current location",
+    "locating": "Getting your location…",
+    "locationSet": "Location set.",
+    "locateDenied": "Couldn't get your location. Allow location access in your browser and try again.",
+    "locateUnsupported": "This browser can't share its location."
   },
   "customerLogin": {
     "title": "Customer login",
@@ -193,7 +204,12 @@
     "demoHint": "Demo mode: use any mobile number and the code {{code}}.",
     "errors": {
       "code": "Enter the 6-digit code"
-    }
+    },
+    "deliveryLocation": "Set your delivery location on the map",
+    "locationRequired": "Set your location on the map and enter your street or building.",
+    "addressDetails": "Street, building, floor, landmark",
+    "registerLink": "New customer? Register",
+    "haveAccount": "I already have an account"
   },
   "catalog": {
     "categoriesTitle": "Categories",
@@ -241,5 +257,30 @@
     "imagePreview": "Image preview",
     "imageHint": "PNG, JPEG or WebP, up to 2 MB.",
     "imageInvalid": "Choose a PNG, JPEG or WebP image up to 2 MB."
+  },
+  "delivery": {
+    "title": "My deliveries",
+    "subtitle": "Orders assigned to you. Tap an order for the customer, location and items.",
+    "empty": "No orders are assigned to you right now.",
+    "customer": "Customer",
+    "location": "Delivery location",
+    "navigate": "Navigate in Google Maps",
+    "items": "Items",
+    "assignTo": "Assign delivery person",
+    "unassigned": "Unassigned",
+    "admin": {
+      "title": "Delivery team",
+      "add": "Add delivery person",
+      "createTitle": "New delivery person",
+      "create": "Add delivery person",
+      "empty": "No delivery people yet.",
+      "email": "Email (used to log in)",
+      "mobile": "Mobile (optional)",
+      "password": "Password",
+      "passwordHint": "At least 10 characters, with a letter and a digit.",
+      "invalid": "Enter a name, a valid email and a password of 10+ characters.",
+      "activate": "Activate",
+      "deactivate": "Deactivate"
+    }
   }
 }
