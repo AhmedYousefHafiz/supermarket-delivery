@@ -31,10 +31,9 @@ export function createOrderRouter(controller: OrderController): Router {
     validate({ params: idParamsSchema, body: assignOrderSchema }),
     controller.assign,
   );
-  // Delivery staff can view the queue but not change order state.
+  // Delivery staff may only mark their own out-for-delivery orders as delivered (enforced in the service).
   router.patch(
     '/:id/status',
-    authorize('admin', 'manager', 'sales'),
     validate({ params: idParamsSchema, body: updateOrderStatusSchema }),
     controller.updateStatus,
   );

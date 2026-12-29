@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { env } from '../../../core/config/env';
 import { useUiStore } from '../../../core/stores/uiStore';
 import { formatCurrency } from '../../../shared/format';
 import { QueryState } from '../../../shared/components/QueryState';
+import { OrderTimeline } from '../../../shared/components/OrderTimeline';
 import { StatusBadge } from '../../../shared/components/StatusBadge';
-import { fetchOrders } from '../../employee/api/ordersApi';
+import { fetchOrders, updateOrderStatus } from '../../employee/api/ordersApi';
 import type { StaffOrder } from '../../employee/api/ordersApi';
 
 const MOCK_ORDERS: StaffOrder[] = [
@@ -37,6 +38,11 @@ export function DeliveryOrdersPage() {
   const { t, i18n } = useTranslation();
   const language = useUiStore((s) => s.language);
   const [openId, setOpenId] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const markDelivered = useMutation({
+    mutationFn: (id: string) => updateOrderStatus(id, 'delivered'),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['delivery', 'orders'] }),
+  });
   const { data, isLoading, isError } = useQuery({
     queryKey: ['delivery', 'orders'],
     queryFn: () => (env.useMocks ? Promise.resolve(MOCK_ORDERS) : fetchOrders()),
@@ -126,6 +132,24 @@ export function DeliveryOrdersPage() {
                         </p>
                       )}
                     </div>
+                    {order.statusHistory && <OrderTimeline history={order.statusHistory} />}
+                    {order.status === 'out_for_delivery' && (
+                      <div>
+                        <button
+                          type="button"
+                          disabled={markDelivered.isPending}
+                          onClick={() => markDelivered.mutate(order.id)}
+                          className="w-full rounded-xl bg-brand-600 px-4 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-60"
+                        >
+                          ✅ {t('delivery.markDelivered')}
+                        </button>
+                        {markDelivered.isError && (
+                          <p role="alert" className="mt-1 text-sm text-red-600">
+                            {t('employee.updateFailed')}
+                          </p>
+                        )}
+                      </div>
+                    )}
                     <p className="text-xs text-slate-500">
                       {new Date(order.createdAt).toLocaleString(i18n.language)}
                     </p>

@@ -9,6 +9,7 @@ import {
   seedDefaultCategories,
 } from '../src/modules/catalog/catalog.model.js';
 import { OrderModel } from '../src/modules/orders/order.model.js';
+import { UserModel } from '../src/modules/users/user.model.js';
 import { useTestDatabase } from './helpers/db.js';
 import {
   bearer,
@@ -176,13 +177,27 @@ describe('staff orders API', () => {
     expect(recentOrders[0].id).toBe(orderId);
   });
 
-  it('lets sales update status but not delivery, and locks terminal states', async () => {
+  it('lets delivery only deliver their own out-for-delivery orders', async () => {
     const url = `/api/v1/orders/${orderId}/status`;
+    const driver = await UserModel.findOne({ email: 'delivery@example.com' });
+    const deliver = () =>
+      request(app).patch(url).set(bearer(tokens.delivery)).send({ status: 'delivered' });
+    await deliver().expect(404);
+    await OrderModel.updateOne({ _id: orderId }, { assignedTo: driver!._id });
+    await deliver().expect(403);
+    await OrderModel.updateOne({ _id: orderId }, { status: 'out_for_delivery' });
     await request(app)
       .patch(url)
       .set(bearer(tokens.delivery))
-      .send({ status: 'preparing' })
+      .send({ status: 'cancelled' })
       .expect(403);
+    const res = await deliver().expect(200);
+    expect(res.body.data.status).toBe('delivered');
+    expect(res.body.data.statusHistory.at(-1).status).toBe('delivered');
+  });
+
+  it('lets sales update status, and locks terminal states', async () => {
+    const url = `/api/v1/orders/${orderId}/status`;
     await request(app).patch(url).set(bearer(tokens.sales)).send({ status: 'bogus' }).expect(422);
     const ok = await request(app)
       .patch(url)

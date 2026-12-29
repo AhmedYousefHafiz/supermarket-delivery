@@ -937,6 +937,17 @@ export const openApiDocument = {
             type: 'string',
             enum: ['pending', 'preparing', 'out_for_delivery', 'delivered', 'cancelled'],
           },
+          statusHistory: {
+            type: 'array',
+            description: 'When the order entered each status, oldest first',
+            items: {
+              type: 'object',
+              properties: {
+                status: { type: 'string' },
+                at: { type: 'string', format: 'date-time' },
+              },
+            },
+          },
           source: { type: 'string', enum: ['whatsapp', 'staff', 'app'] },
           itemsText: { type: 'string' },
           items: {

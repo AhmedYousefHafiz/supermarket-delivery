@@ -45,6 +45,10 @@
     "identifier": {
       "en": "Email or mobile number",
       "ar": "البريد الإلكتروني أو رقم الموبايل"
+    },
+    "customerLink": {
+      "en": "Customer? Order here",
+      "ar": "عميل؟ اطلب من هنا"
     }
   },
   "customerLogin": {

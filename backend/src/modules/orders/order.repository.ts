@@ -35,7 +35,11 @@ export class OrderRepository {
   async create(data: NewOrder): Promise<OrderDoc> {
     for (let attempt = 0; attempt < 5; attempt++) {
       try {
-        return await OrderModel.create({ ...data, code: generateOrderCode() });
+        return await OrderModel.create({
+          ...data,
+          code: generateOrderCode(),
+          statusHistory: [{ status: 'pending', at: new Date() }],
+        });
       } catch (error) {
         if (!isDuplicateOn(error, 'code')) throw error;
       }

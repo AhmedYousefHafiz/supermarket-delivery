@@ -16,6 +16,6 @@ export interface LoginResult {
 export const HOME_BY_ROLE: Record<UserRole, string> = {
   customer: '/customer',
   employee: '/employee',
-  admin: '/admin',
+  admin: '/employee',
   delivery: '/delivery',
 };

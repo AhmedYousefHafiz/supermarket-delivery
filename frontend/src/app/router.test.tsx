@@ -62,7 +62,7 @@ describe('routing and auth guard', () => {
     await userEvent.type(screen.getByLabelText('Email or mobile number'), 'admin@demo.com');
     await userEvent.type(screen.getByLabelText('Password'), 'password123');
     await userEvent.click(screen.getByRole('button', { name: 'Log in' }));
-    await waitFor(() => expect(router.state.location.pathname).toBe('/admin'));
+    await waitFor(() => expect(router.state.location.pathname).toBe('/employee'));
     await userEvent.click((await screen.findAllByRole('link', { name: 'Customers' }))[0]!);
     expect(await screen.findByRole('heading', { name: 'Customers' })).toBeInTheDocument();
     expect(screen.queryByLabelText('Full name')).not.toBeInTheDocument();

@@ -19,12 +19,12 @@ const NAV_BY_ROLE: Record<UserRole, NavItem[]> = {
   delivery: [{ to: '/delivery', labelKey: 'nav.myDeliveries', icon: '🛵' }],
   employee: [{ to: '/employee', labelKey: 'nav.employeeDashboard', icon: '📦' }],
   admin: [
+    { to: '/employee', labelKey: 'nav.employeeDashboard', icon: '📦' },
     { to: '/admin', labelKey: 'nav.adminDashboard', icon: '📊' },
     { to: '/admin/customers', labelKey: 'nav.adminCustomers', icon: '👥' },
     { to: '/admin/categories', labelKey: 'nav.adminCategories', icon: '🗂️' },
     { to: '/admin/products', labelKey: 'nav.adminProducts', icon: '🏷️' },
     { to: '/admin/delivery', labelKey: 'nav.adminDelivery', icon: '🛵' },
-    { to: '/employee', labelKey: 'nav.employeeDashboard', icon: '📦' },
   ],
 };
 

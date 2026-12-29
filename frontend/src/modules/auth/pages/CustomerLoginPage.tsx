@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { isAxiosError } from 'axios';
 import { useTranslation } from 'react-i18next';
@@ -109,7 +109,8 @@ export function CustomerLoginPage() {
     },
   });
 
-  if (user) return <Navigate to={HOME_BY_ROLE[user.role]} replace />;
+  // A leftover staff session must not hide the customer login form.
+  if (user?.role === 'customer') return <Navigate to={HOME_BY_ROLE[user.role]} replace />;
 
   const validateNewCustomer = (): boolean => {
     if (fullName.trim().length < 2) {
@@ -311,6 +312,12 @@ export function CustomerLoginPage() {
       {env.useMocks && (
         <p className="text-xs text-slate-500">{t('customerLogin.demoHint', { code: MOCK_OTP })}</p>
       )}
+
+      <p className="text-center text-sm">
+        <Link to="/login" className="text-slate-500 underline hover:text-brand-700">
+          {t('customerLogin.staffLink')}
+        </Link>
+      </p>
     </div>
   );
 }

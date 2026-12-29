@@ -85,6 +85,10 @@
         "en": "Deactivate",
         "ar": "إيقاف"
       }
+    },
+    "markDelivered": {
+      "en": "Mark as delivered",
+      "ar": "تم التسليم"
     }
   }
 }

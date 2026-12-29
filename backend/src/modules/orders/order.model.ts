@@ -31,6 +31,11 @@ export interface IOrderItem {
   quantity: number;
 }
 
+export interface IStatusChange {
+  status: OrderStatus;
+  at: Date;
+}
+
 export interface IOrder {
   code: string;
   customerId: Types.ObjectId;
@@ -40,6 +45,8 @@ export interface IOrder {
   items: IOrderItem[];
   address: IOrderAddress;
   status: OrderStatus;
+  /** Timestamp of every status the order has entered, oldest first. */
+  statusHistory: IStatusChange[];
   /** Delivery person responsible for this order; delivery staff see only their own. */
   assignedTo?: Types.ObjectId;
   source: OrderSource;
@@ -83,6 +90,18 @@ const orderSchema = new Schema<IOrder>(
       required: true,
     },
     status: { type: String, enum: ORDER_STATUSES, default: 'pending', required: true },
+    statusHistory: {
+      type: [
+        new Schema<IStatusChange>(
+          {
+            status: { type: String, enum: ORDER_STATUSES, required: true },
+            at: { type: Date, required: true },
+          },
+          { _id: false },
+        ),
+      ],
+      default: [],
+    },
     assignedTo: { type: Schema.Types.ObjectId, ref: 'User' },
     source: { type: String, enum: ORDER_SOURCES, required: true },
     externalId: { type: String, maxlength: 200 },

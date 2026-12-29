@@ -36,5 +36,39 @@
       "en": "This browser can't share its location.",
       "ar": "هذا المتصفح لا يدعم مشاركة الموقع."
     }
+  },
+  "timeline": {
+    "title": {
+      "en": "Status timeline",
+      "ar": "الجدول الزمني للحالة"
+    },
+    "total": {
+      "en": "Total time",
+      "ar": "المدة الإجمالية"
+    },
+    "elapsed": {
+      "en": "Elapsed so far",
+      "ar": "المدة حتى الآن"
+    },
+    "sincePrevious": {
+      "en": "+{{duration}}",
+      "ar": "+{{duration}}"
+    },
+    "days": {
+      "en": "{{count}}d",
+      "ar": "{{count}} ي"
+    },
+    "hours": {
+      "en": "{{count}}h",
+      "ar": "{{count}} س"
+    },
+    "minutes": {
+      "en": "{{count}}m",
+      "ar": "{{count}} د"
+    },
+    "lessThanMinute": {
+      "en": "<1m",
+      "ar": "أقل من دقيقة"
+    }
   }
 }

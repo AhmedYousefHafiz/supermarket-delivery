@@ -14,7 +14,7 @@ import { effectivePrice, ProductModel } from '../catalog/catalog.model.js';
 import { UserModel } from '../users/user.model.js';
 import { CustomerModel } from '../customers/customer.model.js';
 import { OrderModel } from './order.model.js';
-import type { IOrder, IOrderItem, OrderDoc } from './order.model.js';
+import type { IOrder, IOrderItem, OrderDoc, OrderStatus } from './order.model.js';
 import type { OrderRepository } from './order.repository.js';
 import type {
   AssignOrderInput,
@@ -37,6 +37,15 @@ const assignedIdOf = (order: OrderDoc): string | undefined => {
     : order.assignedTo.toString();
 };
 
+/** Orders created before history tracking get a best-effort history from their timestamps. */
+const historyOf = (order: OrderDoc) => {
+  const recorded = order.statusHistory ?? [];
+  if (recorded.length > 0) return recorded.map((h) => ({ status: h.status, at: h.at }));
+  const legacy = [{ status: 'pending' as OrderStatus, at: order.createdAt }];
+  if (order.status !== 'pending') legacy.push({ status: order.status, at: order.updatedAt });
+  return legacy;
+};
+
 export const toPublicOrder = (order: OrderDoc) => {
   const populated = order.populated('customerId') !== undefined;
   const customer = populated ? (order.customerId as unknown as PopulatedCustomer) : undefined;
@@ -44,6 +53,7 @@ export const toPublicOrder = (order: OrderDoc) => {
     id: order.id,
     code: order.code,
     status: order.status,
+    statusHistory: historyOf(order),
     source: order.source,
     itemsText: order.itemsText,
     items: order.items.map((i) => ({
@@ -387,12 +397,21 @@ export class OrderService {
   async updateStatus(actor: Actor, id: string, input: UpdateOrderStatusInput, ctx: RequestContext) {
     const order = await this.orders.findById(id);
     if (!order) throw new NotFoundError('Order not found');
+    if (actor.role === 'delivery') {
+      if (assignedIdOf(order) !== actor.sub) throw new NotFoundError('Order not found');
+      if (order.status !== 'out_for_delivery' || input.status !== 'delivered') {
+        throw new ForbiddenError(
+          'Delivery staff can only mark out-for-delivery orders as delivered',
+        );
+      }
+    }
     if (order.status === input.status) return toPublicOrder(order);
     if (TERMINAL.has(order.status)) {
       throw new BadRequestError(`A ${order.status} order cannot be changed`);
     }
     const from = order.status;
     order.status = input.status;
+    order.statusHistory.push({ status: input.status, at: new Date() });
     await order.save();
     if (input.status === 'cancelled') await this.releaseStock(order.items);
     await this.audit.record({

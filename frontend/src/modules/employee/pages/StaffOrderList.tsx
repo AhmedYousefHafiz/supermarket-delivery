@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { OrderTimeline } from '../../../shared/components/OrderTimeline';
 import { StatusBadge } from '../../../shared/components/StatusBadge';
 import type { OrderStatus } from '../../../shared/types';
 import { useAuthStore } from '../../../core/stores/authStore';
@@ -88,6 +89,7 @@ export function StaffOrderList({ orders }: { orders: StaffOrder[] }) {
               )}
               {new Date(order.createdAt).toLocaleString(i18n.language)}
             </p>
+            {order.statusHistory && <OrderTimeline history={order.statusHistory} />}
             {isAdmin && !FINAL.includes(order.status) && (
               <select
                 aria-label={t('delivery.assignTo')}

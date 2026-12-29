@@ -11,6 +11,7 @@ export interface StaffOrder {
   items?: { productId: string; nameAr: string; unit?: string; price: number; quantity: number }[];
   assignedTo?: { id: string; fullName?: string } | null;
   customer: { id: string; fullName?: string; mobile?: string };
+  statusHistory?: { status: OrderStatus; at: string }[];
   createdAt: string;
 }
 

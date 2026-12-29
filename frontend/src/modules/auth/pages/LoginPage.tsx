@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { getApiErrorMessage } from '../../../core/api/httpClient';
@@ -29,7 +29,8 @@ export function LoginPage() {
     },
   });
 
-  if (user) return <Navigate to={HOME_BY_ROLE[user.role]} replace />;
+  // A leftover customer session must not hide the staff login form.
+  if (user && user.role !== 'customer') return <Navigate to={HOME_BY_ROLE[user.role]} replace />;
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
@@ -103,6 +104,12 @@ export function LoginPage() {
       </button>
 
       {env.useMocks && <p className="text-xs text-slate-500">{t('login.demoHint')}</p>}
+
+      <p className="text-center text-sm">
+        <Link to="/customer/login" className="text-brand-700 underline">
+          {t('login.customerLink')}
+        </Link>
+      </p>
     </form>
   );
 }
