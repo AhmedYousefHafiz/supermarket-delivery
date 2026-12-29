@@ -31,7 +31,7 @@ export function ProductCard({ product }: { product: Product }) {
     : 0;
 
   return (
-    <li className="relative flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+    <li className="relative flex flex-col overflow-hidden rounded-2xl border border-brand-100 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
       {onOffer && percentOff > 0 && (
         <span className="absolute end-0 top-0 z-10 rounded-es-lg bg-red-600 px-3 py-1 text-sm font-bold text-white">
           {t('customer.off', { percent: percentOff })}
@@ -52,12 +52,12 @@ export function ProductCard({ product }: { product: Product }) {
           </span>
         )}
         {quantity > 0 ? (
-          <div className="absolute bottom-2 start-2 flex h-10 items-center overflow-hidden rounded-md bg-blue-700 text-white shadow">
+          <div className="absolute bottom-2 start-2 flex h-10 items-center overflow-hidden rounded-md bg-brand-600 text-white shadow">
             <button
               type="button"
               onClick={() => setQuantity(product.id, quantity - 1)}
               aria-label={t('customer.decrease', { name })}
-              className="h-full w-10 text-2xl leading-none hover:bg-blue-800"
+              className="h-full w-10 text-2xl leading-none hover:bg-brand-700"
             >
               −
             </button>
@@ -69,7 +69,7 @@ export function ProductCard({ product }: { product: Product }) {
               onClick={() => add(product)}
               disabled={soldOut}
               aria-label={t('customer.increase', { name })}
-              className="h-full w-10 text-2xl leading-none hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-full w-10 text-2xl leading-none hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               +
             </button>
@@ -80,7 +80,7 @@ export function ProductCard({ product }: { product: Product }) {
             onClick={() => add(product)}
             disabled={soldOut}
             aria-label={t('customer.addNamed', { name })}
-            className="absolute bottom-2 start-2 flex h-10 w-10 items-center justify-center rounded-md bg-blue-700 text-2xl font-semibold leading-none text-white shadow hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+            className="absolute bottom-2 start-2 flex h-10 w-10 items-center justify-center rounded-md bg-brand-600 text-2xl font-semibold leading-none text-white shadow hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             +
           </button>

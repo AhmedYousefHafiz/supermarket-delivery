@@ -99,7 +99,7 @@ export function AdminDeliveryPage() {
           {people.data?.length === 0 ? (
             <p className="py-6 text-center text-slate-500">{t('delivery.admin.empty')}</p>
           ) : (
-            <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+            <ul className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
               {people.data?.map((p) => (
                 <li key={p.id} className="flex items-center justify-between gap-3 p-3 text-sm">
                   <div>
@@ -125,7 +125,7 @@ export function AdminDeliveryPage() {
           <form
             onSubmit={submit}
             noValidate
-            className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:sticky lg:top-20"
+            className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:sticky lg:top-20"
           >
             <h2 className="font-semibold">{t('delivery.admin.createTitle')}</h2>
             {field('fullName', t('customers.fullName'))}

@@ -30,7 +30,7 @@ export function CustomerHomePage() {
           type="search"
           placeholder={t('customer.searchPlaceholder')}
           aria-label={t('customer.searchPlaceholder')}
-          className="mt-3 w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
+          className="mt-3 w-full rounded-2xl border border-slate-300 bg-white px-4 py-2.5 outline-none focus:border-brand-600 focus:ring-2 focus:ring-brand-100"
         />
       </div>
       {env.useMocks && <SampleDataNotice />}
@@ -71,7 +71,7 @@ export function CustomerHomePage() {
                   <li key={category.id}>
                     <Link
                       to={`/customer/category/${category.id}`}
-                      className="flex h-full flex-col items-center gap-1 rounded-xl border border-slate-200 bg-white p-3 text-center text-sm shadow-sm hover:border-brand-500 hover:bg-brand-50"
+                      className="flex h-full flex-col items-center gap-1 rounded-2xl border border-brand-100 bg-white p-3 text-center text-sm shadow-sm hover:-translate-y-0.5 hover:border-brand-500 hover:bg-brand-50 hover:shadow-md"
                     >
                       <span className="text-2xl" aria-hidden>
                         {category.icon}

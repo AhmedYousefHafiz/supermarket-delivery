@@ -57,7 +57,7 @@ export function DeliveryOrdersPage() {
           {data?.map((order) => {
             const open = openId === order.id;
             return (
-              <li key={order.id} className="rounded-xl border border-slate-200 bg-white shadow-sm">
+              <li key={order.id} className="rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <button
                   type="button"
                   aria-expanded={open}

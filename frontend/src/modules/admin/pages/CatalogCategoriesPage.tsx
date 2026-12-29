@@ -112,7 +112,7 @@ export function CatalogCategoriesPage() {
       <form
         onSubmit={submit}
         noValidate
-        className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+        className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
       >
         <h2 className="font-semibold">
           {editing ? t('catalog.editCategory') : t('catalog.addCategory')}
@@ -162,7 +162,7 @@ export function CatalogCategoriesPage() {
         </p>
       )}
       <QueryState isLoading={isLoading} isError={isError}>
-        <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+        <ul className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
           {data?.map((c) => (
             <li key={c.id} className="flex items-center justify-between gap-3 p-3 text-sm">
               <div>

@@ -182,7 +182,7 @@ export function AddressesPanel({ customerId }: { customerId: string }) {
   const actionError = save.error ?? makeDefault.error ?? remove.error;
 
   return (
-    <section className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
       <h2 className="font-semibold">{t('addresses.title')}</h2>
 
       <QueryState isLoading={isLoading} isError={isError}>

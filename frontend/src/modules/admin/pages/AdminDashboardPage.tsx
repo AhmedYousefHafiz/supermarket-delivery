@@ -45,7 +45,7 @@ export function AdminDashboardPage() {
             </div>
 
             <div className="grid gap-6 lg:grid-cols-3">
-              <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm lg:col-span-2">
+              <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:col-span-2">
                 <h2 className="mb-4 font-semibold">{t('admin.weeklyOrders')}</h2>
                 <ul className="flex h-40 items-end gap-2">
                   {data.weeklyOrders.map((point) => {
@@ -72,7 +72,7 @@ export function AdminDashboardPage() {
                 </ul>
               </section>
 
-              <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <h2 className="mb-3 font-semibold">{t('admin.lowStock')}</h2>
                 <ul className="space-y-2">
                   {data.lowStock.length === 0 && (
@@ -90,7 +90,7 @@ export function AdminDashboardPage() {
               </section>
             </div>
 
-            <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
               <h2 className="mb-3 font-semibold">{t('admin.driversToday')}</h2>
               {data.driversToday.length === 0 ? (
                 <p className="text-sm text-slate-500">{t('admin.noDrivers')}</p>
@@ -127,7 +127,7 @@ export function AdminDashboardPage() {
                   {data.recentOrders.map((o) => (
                     <li
                       key={o.id}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 text-sm shadow-sm"
+                      className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 text-sm shadow-sm"
                     >
                       <div className="min-w-0">
                         <p className="font-semibold">

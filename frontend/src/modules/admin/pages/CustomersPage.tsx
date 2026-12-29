@@ -166,7 +166,7 @@ export function CustomersPage() {
                 {data.items.length === 0 ? (
                   <p className="py-6 text-center text-slate-500">{t('customers.empty')}</p>
                 ) : (
-                  <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+                  <ul className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
                     {data.items.map((c) => (
                       <li
                         key={c.id}
@@ -222,7 +222,7 @@ export function CustomersPage() {
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+              className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
             >
               <h2 className="font-semibold">
                 {editing ? t('customers.edit', { code: editing.code }) : t('customers.add')}

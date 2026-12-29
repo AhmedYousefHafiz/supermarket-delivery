@@ -15,7 +15,7 @@ export function OrderList({ orders }: { orders: QueueOrder[] }) {
       {orders.map((order) => (
         <li
           key={order.id}
-          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
         >
           <div>
             <p className="font-semibold">

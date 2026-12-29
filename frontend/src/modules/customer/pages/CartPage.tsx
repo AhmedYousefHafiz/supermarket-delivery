@@ -71,7 +71,7 @@ export function CartPage() {
         <p className="py-10 text-center text-slate-500">{t('customer.basketEmpty')}</p>
       ) : (
         <>
-          <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+          <ul className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
             {lines.map(({ product, quantity }) => {
               const name = pick(product.name, language);
               return (
@@ -121,7 +121,7 @@ export function CartPage() {
                 aria-label={t('customer.deliverTo')}
                 value={selectedId}
                 onChange={(e) => setAddressId(e.target.value)}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2"
+                className="w-full rounded-2xl border border-slate-300 bg-white px-3 py-2"
               >
                 {addresses.map((a) => (
                   <option key={a.id} value={a.id}>
@@ -136,7 +136,7 @@ export function CartPage() {
                 value={addressText}
                 onChange={(e) => setAddressText(e.target.value)}
                 rows={2}
-                className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2"
+                className="w-full rounded-2xl border border-slate-300 bg-white px-3 py-2"
               />
             )}
             <MapPicker value={location} onChange={setLocation} />
@@ -151,7 +151,7 @@ export function CartPage() {
             type="button"
             disabled={!canSubmit || mutation.isPending}
             onClick={() => mutation.mutate()}
-            className="w-full rounded-xl bg-brand-600 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
+            className="w-full rounded-2xl bg-brand-600 py-3 font-semibold text-white hover:bg-brand-700 disabled:opacity-50"
           >
             {mutation.isPending ? t('customer.placing') : t('customer.placeOrder')}
           </button>
