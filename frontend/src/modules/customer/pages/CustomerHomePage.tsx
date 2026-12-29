@@ -7,6 +7,7 @@ import { useAuthStore } from '../../../core/stores/authStore';
 import { useUiStore } from '../../../core/stores/uiStore';
 import { formatCurrency } from '../../../shared/format';
 import { QueryState, SampleDataNotice } from '../../../shared/components/QueryState';
+import { OrderTracker } from '../../../shared/components/OrderTracker';
 import { StatusBadge } from '../../../shared/components/StatusBadge';
 import { fetchCustomerHome } from '../api/customerApi';
 import { ProductCard } from '../components/ProductCard';
@@ -39,12 +40,13 @@ export function CustomerHomePage() {
         {data && (
           <>
             {data.activeOrder && (
-              <section className="rounded-2xl bg-brand-600 p-4 text-white">
+              <section className="space-y-4 rounded-2xl border border-brand-100 bg-white p-4 shadow-sm">
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="font-semibold">{t('customer.activeOrder')}</h2>
                   <StatusBadge status={data.activeOrder.status} />
                 </div>
-                <p className="mt-1 text-sm opacity-90">
+                <OrderTracker status={data.activeOrder.status} />
+                <p className="mt-1 text-sm text-slate-500">
                   {t('customer.orderNumber', { id: data.activeOrder.id })}
                   {data.activeOrder.itemsCount !== undefined &&
                     ` · ${t('common.items', { count: data.activeOrder.itemsCount })}`}
@@ -52,10 +54,12 @@ export function CustomerHomePage() {
                     ` · ${formatCurrency(data.activeOrder.total, language)}`}
                 </p>
                 {data.activeOrder.itemsText && (
-                  <p className="mt-1 whitespace-pre-line text-sm">{data.activeOrder.itemsText}</p>
+                  <p className="mt-1 whitespace-pre-line text-sm text-slate-700">
+                    {data.activeOrder.itemsText}
+                  </p>
                 )}
                 {data.activeOrder.etaMinutes !== undefined && (
-                  <p className="mt-2 text-lg font-bold">
+                  <p className="mt-2 text-lg font-bold text-brand-700">
                     {t('customer.eta', {
                       minutes: t('common.minutes', { count: data.activeOrder.etaMinutes }),
                     })}

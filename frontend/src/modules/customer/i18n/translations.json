@@ -36,6 +36,10 @@
       "en": "OFF {{percent}}%",
       "ar": "خصم {{percent}}%"
     },
+    "deliveryPath": {
+      "en": "Delivery progress",
+      "ar": "مراحل التوصيل"
+    },
     "offerEndsToday": {
       "en": "Ends today",
       "ar": "ينتهي اليوم"
