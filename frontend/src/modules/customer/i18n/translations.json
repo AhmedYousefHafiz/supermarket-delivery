@@ -1,0 +1,100 @@
+{
+  "customer": {
+    "greeting": {
+      "en": "Hello, {{name}}",
+      "ar": "مرحبًا، {{name}}"
+    },
+    "searchPlaceholder": {
+      "en": "Search for products",
+      "ar": "ابحث عن المنتجات"
+    },
+    "categories": {
+      "en": "Shop by category",
+      "ar": "تسوّق حسب القسم"
+    },
+    "featured": {
+      "en": "Popular today",
+      "ar": "الأكثر طلبًا اليوم"
+    },
+    "activeOrder": {
+      "en": "Your active order",
+      "ar": "طلبك الحالي"
+    },
+    "orderNumber": {
+      "en": "Order {{id}}",
+      "ar": "طلب {{id}}"
+    },
+    "eta": {
+      "en": "Arriving in {{minutes}}",
+      "ar": "يصل خلال {{minutes}}"
+    },
+    "add": {
+      "en": "Add",
+      "ar": "إضافة"
+    },
+    "addNamed": {
+      "en": "Add {{name}} to basket",
+      "ar": "أضف {{name}} إلى السلة"
+    },
+    "inBasket": {
+      "en": "In basket ({{count}})",
+      "ar": "في السلة ({{count}})"
+    },
+    "backToHome": {
+      "en": "Back to shop",
+      "ar": "العودة للتسوق"
+    },
+    "noProducts": {
+      "en": "No products in this category yet",
+      "ar": "لا توجد منتجات في هذا القسم بعد"
+    },
+    "basket": {
+      "en": "Your basket",
+      "ar": "سلتك"
+    },
+    "basketEmpty": {
+      "en": "Your basket is empty",
+      "ar": "سلتك فارغة"
+    },
+    "decrease": {
+      "en": "Decrease {{name}}",
+      "ar": "تقليل {{name}}"
+    },
+    "increase": {
+      "en": "Increase {{name}}",
+      "ar": "زيادة {{name}}"
+    },
+    "total": {
+      "en": "Total",
+      "ar": "الإجمالي"
+    },
+    "deliverTo": {
+      "en": "Deliver to",
+      "ar": "التوصيل إلى"
+    },
+    "addressPlaceholder": {
+      "en": "Delivery address",
+      "ar": "عنوان التوصيل"
+    },
+    "placeOrder": {
+      "en": "Place order",
+      "ar": "تأكيد الطلب"
+    },
+    "placing": {
+      "en": "Placing order…",
+      "ar": "جارٍ إرسال الطلب…"
+    },
+    "orderPlaced": {
+      "en": "Order placed!",
+      "ar": "تم إرسال الطلب!"
+    },
+    "orderFailed": {
+      "en": "Could not place the order. Please try again.",
+      "ar": "تعذّر إرسال الطلب. حاول مرة أخرى."
+    },
+    "soldOut": {
+      "en": "Sold out",
+      "ar": "نفد المخزون"
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "delivery": {
+    "title": {
+      "en": "My deliveries",
+      "ar": "توصيلاتي"
+    },
+    "subtitle": {
+      "en": "Orders assigned to you. Tap an order for the customer, location and items.",
+      "ar": "الطلبات المسندة إليك. اضغط على أي طلب لعرض العميل والموقع والمنتجات."
+    },
+    "empty": {
+      "en": "No orders are assigned to you right now.",
+      "ar": "لا توجد طلبات مسندة إليك حاليًا."
+    },
+    "customer": {
+      "en": "Customer",
+      "ar": "العميل"
+    },
+    "location": {
+      "en": "Delivery location",
+      "ar": "موقع التوصيل"
+    },
+    "navigate": {
+      "en": "Navigate in Google Maps",
+      "ar": "الملاحة في خرائط Google"
+    },
+    "items": {
+      "en": "Items",
+      "ar": "المنتجات"
+    },
+    "assignTo": {
+      "en": "Assign delivery person",
+      "ar": "إسناد إلى مندوب"
+    },
+    "unassigned": {
+      "en": "Unassigned",
+      "ar": "غير مُسند"
+    },
+    "admin": {
+      "title": {
+        "en": "Delivery team",
+        "ar": "فريق التوصيل"
+      },
+      "add": {
+        "en": "Add delivery person",
+        "ar": "إضافة مندوب"
+      },
+      "createTitle": {
+        "en": "New delivery person",
+        "ar": "مندوب توصيل جديد"
+      },
+      "create": {
+        "en": "Add delivery person",
+        "ar": "إضافة مندوب"
+      },
+      "empty": {
+        "en": "No delivery people yet.",
+        "ar": "لا يوجد مناديب بعد."
+      },
+      "email": {
+        "en": "Email (used to log in)",
+        "ar": "البريد الإلكتروني (لتسجيل الدخول)"
+      },
+      "mobile": {
+        "en": "Mobile (optional)",
+        "ar": "الموبايل (اختياري)"
+      },
+      "password": {
+        "en": "Password",
+        "ar": "كلمة المرور"
+      },
+      "passwordHint": {
+        "en": "At least 10 characters, with a letter and a digit.",
+        "ar": "10 أحرف على الأقل، وتحتوي على حرف ورقم."
+      },
+      "invalid": {
+        "en": "Enter a name, a valid email and a password of 10+ characters.",
+        "ar": "أدخل الاسم وبريدًا صحيحًا وكلمة مرور من 10 أحرف أو أكثر."
+      },
+      "activate": {
+        "en": "Activate",
+        "ar": "تفعيل"
+      },
+      "deactivate": {
+        "en": "Deactivate",
+        "ar": "إيقاف"
+      }
+    }
+  }
+}

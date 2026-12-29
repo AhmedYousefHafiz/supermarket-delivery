@@ -1,0 +1,40 @@
+{
+  "map": {
+    "label": {
+      "en": "Location map",
+      "ar": "خريطة الموقع"
+    },
+    "hint": {
+      "en": "Click the map or drag the pin to set the delivery location.",
+      "ar": "انقر على الخريطة أو اسحب الدبوس لتحديد موقع التوصيل."
+    },
+    "noKey": {
+      "en": "Google Maps is not configured (set VITE_GOOGLE_MAPS_API_KEY), but you can still share your current location.",
+      "ar": "خرائط Google غير مُعدّة (VITE_GOOGLE_MAPS_API_KEY)، لكن يمكنك مشاركة موقعك الحالي."
+    },
+    "failed": {
+      "en": "Google Maps could not be loaded. Check the API key and its referrer restrictions.",
+      "ar": "تعذر تحميل خرائط جوجل. تحقق من مفتاح API وقيود النطاق."
+    },
+    "useMyLocation": {
+      "en": "📍 Use my current location",
+      "ar": "📍 استخدم موقعي الحالي"
+    },
+    "locating": {
+      "en": "Getting your location…",
+      "ar": "جارٍ تحديد موقعك…"
+    },
+    "locationSet": {
+      "en": "Location set.",
+      "ar": "تم تحديد الموقع."
+    },
+    "locateDenied": {
+      "en": "Couldn't get your location. Allow location access in your browser and try again.",
+      "ar": "تعذر الحصول على موقعك. اسمح بالوصول إلى الموقع في المتصفح وحاول مرة أخرى."
+    },
+    "locateUnsupported": {
+      "en": "This browser can't share its location.",
+      "ar": "هذا المتصفح لا يدعم مشاركة الموقع."
+    }
+  }
+}

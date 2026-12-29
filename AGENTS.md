@@ -40,7 +40,9 @@ Always run typecheck, lint and tests for the app you changed before finishing.
   Switching a screen to a real endpoint means editing that module's `api/*.ts` file only.
 - `core/` = cross-cutting (Axios client, Zustand stores, i18n, env). `shared/` = reusable UI, layouts, formatters.
 - Server state: TanStack Query. Client state: Zustand (`authStore`, `uiStore`, both persisted).
-- Every user-facing string goes in **both** `core/i18n/locales/en.json` and `ar.json`.
+- Every user-facing string lives in its owner's `translations.json` (`modules/<feature>/i18n/`, `shared/i18n/`,
+  or `core/i18n/locales/` for app-wide keys) as `"key": { "en": "...", "ar": "..." }`. Files are auto-merged;
+  top-level keys must be unique.
 - RTL: use Tailwind logical utilities (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`); never `ml-`/`mr-`/`left-`/`right-`.
   Direction is set on `<html>` by the i18n module. Format money/numbers with `shared/format.ts` (EGP, `ar-EG`).
 - `VITE_USE_MOCKS=false` (default) = real backend; `true` = mock login + sample data.

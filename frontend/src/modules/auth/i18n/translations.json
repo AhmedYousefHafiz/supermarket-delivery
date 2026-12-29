@@ -1,0 +1,134 @@
+{
+  "login": {
+    "title": {
+      "en": "Welcome back",
+      "ar": "مرحبًا بعودتك"
+    },
+    "subtitle": {
+      "en": "Log in to continue",
+      "ar": "سجّل الدخول للمتابعة"
+    },
+    "password": {
+      "en": "Password",
+      "ar": "كلمة المرور"
+    },
+    "submit": {
+      "en": "Log in",
+      "ar": "تسجيل الدخول"
+    },
+    "submitting": {
+      "en": "Logging in…",
+      "ar": "جارٍ تسجيل الدخول…"
+    },
+    "demoHint": {
+      "en": "Demo mode: use customer@demo.com, employee@demo.com or admin@demo.com with any password of 8+ characters.",
+      "ar": "الوضع التجريبي: استخدم customer@demo.com أو employee@demo.com أو admin@demo.com مع أي كلمة مرور من 8 أحرف أو أكثر."
+    },
+    "errors": {
+      "emailInvalid": {
+        "en": "Enter a valid email address",
+        "ar": "أدخل بريدًا إلكترونيًا صحيحًا"
+      },
+      "passwordShort": {
+        "en": "Password must be at least 8 characters",
+        "ar": "يجب ألا تقل كلمة المرور عن 8 أحرف"
+      },
+      "failed": {
+        "en": "Login failed",
+        "ar": "فشل تسجيل الدخول"
+      },
+      "identifierInvalid": {
+        "en": "Enter a valid email or mobile number",
+        "ar": "أدخل بريدًا إلكترونيًا أو رقم موبايل صحيحًا"
+      }
+    },
+    "identifier": {
+      "en": "Email or mobile number",
+      "ar": "البريد الإلكتروني أو رقم الموبايل"
+    }
+  },
+  "customerLogin": {
+    "title": {
+      "en": "Customer login",
+      "ar": "تسجيل دخول العميل"
+    },
+    "subtitle": {
+      "en": "Enter your mobile number and we'll text you a code",
+      "ar": "أدخل رقم موبايلك وسنرسل لك رمز التحقق"
+    },
+    "codeSent": {
+      "en": "We sent a 6-digit code to {{mobile}}",
+      "ar": "أرسلنا رمزًا من 6 أرقام إلى {{mobile}}"
+    },
+    "sendCode": {
+      "en": "Send code",
+      "ar": "إرسال الرمز"
+    },
+    "sending": {
+      "en": "Sending…",
+      "ar": "جارٍ الإرسال…"
+    },
+    "code": {
+      "en": "Verification code",
+      "ar": "رمز التحقق"
+    },
+    "verify": {
+      "en": "Verify and continue",
+      "ar": "تحقق ومتابعة"
+    },
+    "changeNumber": {
+      "en": "Change number",
+      "ar": "تغيير الرقم"
+    },
+    "resend": {
+      "en": "Resend code",
+      "ar": "إعادة إرسال الرمز"
+    },
+    "resendIn": {
+      "en": "Resend in {{seconds}}s",
+      "ar": "إعادة الإرسال بعد {{seconds}} ث"
+    },
+    "newHere": {
+      "en": "New here? Tell us your name to create your account.",
+      "ar": "جديد هنا؟ أخبرنا باسمك لإنشاء حسابك."
+    },
+    "staffLink": {
+      "en": "Staff login",
+      "ar": "دخول الموظفين"
+    },
+    "customerLink": {
+      "en": "Customer? Log in with your mobile",
+      "ar": "عميل؟ سجّل الدخول برقم موبايلك"
+    },
+    "demoHint": {
+      "en": "Demo mode: use any mobile number and the code {{code}}.",
+      "ar": "وضع تجريبي: استخدم أي رقم موبايل والرمز {{code}}."
+    },
+    "errors": {
+      "code": {
+        "en": "Enter the 6-digit code",
+        "ar": "أدخل الرمز المكوّن من 6 أرقام"
+      }
+    },
+    "deliveryLocation": {
+      "en": "Set your delivery location on the map",
+      "ar": "حدّد موقع التوصيل على الخريطة"
+    },
+    "locationRequired": {
+      "en": "Set your location on the map and enter your street or building.",
+      "ar": "حدّد موقعك على الخريطة وأدخل الشارع أو المبنى."
+    },
+    "addressDetails": {
+      "en": "Street, building, floor, landmark",
+      "ar": "الشارع، المبنى، الدور، علامة مميزة"
+    },
+    "registerLink": {
+      "en": "New customer? Register",
+      "ar": "عميل جديد؟ سجّل الآن"
+    },
+    "haveAccount": {
+      "en": "I already have an account",
+      "ar": "لدي حساب بالفعل"
+    }
+  }
+}

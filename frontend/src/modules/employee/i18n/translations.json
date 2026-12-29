@@ -1,0 +1,44 @@
+{
+  "employee": {
+    "empty": {
+      "en": "No orders yet",
+      "ar": "لا توجد طلبات بعد"
+    },
+    "address": {
+      "en": "Address",
+      "ar": "العنوان"
+    },
+    "changeStatus": {
+      "en": "Change status",
+      "ar": "تغيير الحالة"
+    },
+    "updateFailed": {
+      "en": "Could not update the order",
+      "ar": "تعذر تحديث الطلب"
+    },
+    "title": {
+      "en": "Order queue",
+      "ar": "قائمة الطلبات"
+    },
+    "subtitle": {
+      "en": "Orders waiting for your action",
+      "ar": "الطلبات التي تنتظر إجراءك"
+    },
+    "customer": {
+      "en": "Customer",
+      "ar": "العميل"
+    },
+    "area": {
+      "en": "Area",
+      "ar": "المنطقة"
+    },
+    "total": {
+      "en": "Total",
+      "ar": "الإجمالي"
+    },
+    "waiting": {
+      "en": "{{count}} min ago",
+      "ar": "منذ {{count}} دقيقة"
+    }
+  }
+}

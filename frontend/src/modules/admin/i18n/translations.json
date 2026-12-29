@@ -1,0 +1,456 @@
+{
+  "admin": {
+    "title": {
+      "en": "Operations overview",
+      "ar": "نظرة عامة على العمليات"
+    },
+    "ordersToday": {
+      "en": "Orders today",
+      "ar": "طلبات اليوم"
+    },
+    "revenueToday": {
+      "en": "Revenue today",
+      "ar": "إيرادات اليوم"
+    },
+    "activeDrivers": {
+      "en": "Active drivers",
+      "ar": "السائقون النشطون"
+    },
+    "avgDelivery": {
+      "en": "Avg. delivery time",
+      "ar": "متوسط وقت التوصيل"
+    },
+    "weeklyOrders": {
+      "en": "Orders this week",
+      "ar": "طلبات هذا الأسبوع"
+    },
+    "lowStock": {
+      "en": "Low stock",
+      "ar": "مخزون منخفض"
+    },
+    "left": {
+      "en": "{{count}} left",
+      "ar": "متبقي {{count}}"
+    },
+    "recentOrders": {
+      "en": "Recent orders",
+      "ar": "أحدث الطلبات"
+    },
+    "days": {
+      "mon": {
+        "en": "Mon",
+        "ar": "الإثنين"
+      },
+      "tue": {
+        "en": "Tue",
+        "ar": "الثلاثاء"
+      },
+      "wed": {
+        "en": "Wed",
+        "ar": "الأربعاء"
+      },
+      "thu": {
+        "en": "Thu",
+        "ar": "الخميس"
+      },
+      "fri": {
+        "en": "Fri",
+        "ar": "الجمعة"
+      },
+      "sat": {
+        "en": "Sat",
+        "ar": "السبت"
+      },
+      "sun": {
+        "en": "Sun",
+        "ar": "الأحد"
+      }
+    },
+    "noLowStock": {
+      "en": "Nothing is running low.",
+      "ar": "لا توجد منتجات على وشك النفاد."
+    },
+    "driversToday": {
+      "en": "Today's orders per driver",
+      "ar": "طلبات اليوم لكل مندوب"
+    },
+    "noDrivers": {
+      "en": "No active delivery people.",
+      "ar": "لا يوجد مناديب نشطون."
+    },
+    "driver": {
+      "en": "Driver",
+      "ar": "المندوب"
+    },
+    "driverOrders": {
+      "en": "Assigned",
+      "ar": "المُسندة"
+    },
+    "driverDelivered": {
+      "en": "Delivered",
+      "ar": "تم التسليم"
+    },
+    "driverActive": {
+      "en": "In progress",
+      "ar": "قيد التنفيذ"
+    }
+  },
+  "customers": {
+    "title": {
+      "en": "Customers",
+      "ar": "العملاء"
+    },
+    "add": {
+      "en": "Add customer",
+      "ar": "إضافة عميل"
+    },
+    "edit": {
+      "en": "Edit customer {{code}}",
+      "ar": "تعديل العميل {{code}}"
+    },
+    "fullName": {
+      "en": "Full name",
+      "ar": "الاسم الكامل"
+    },
+    "mobile": {
+      "en": "Mobile",
+      "ar": "رقم الموبايل"
+    },
+    "email": {
+      "en": "Email (optional)",
+      "ar": "البريد الإلكتروني (اختياري)"
+    },
+    "alternativeMobile": {
+      "en": "Alternative mobile (optional)",
+      "ar": "رقم موبايل بديل (اختياري)"
+    },
+    "status": {
+      "en": "Status",
+      "ar": "الحالة"
+    },
+    "statuses": {
+      "active": {
+        "en": "Active",
+        "ar": "نشط"
+      },
+      "inactive": {
+        "en": "Inactive",
+        "ar": "غير نشط"
+      },
+      "blocked": {
+        "en": "Blocked",
+        "ar": "محظور"
+      }
+    },
+    "create": {
+      "en": "Add customer",
+      "ar": "إضافة عميل"
+    },
+    "save": {
+      "en": "Save changes",
+      "ar": "حفظ التغييرات"
+    },
+    "cancel": {
+      "en": "Cancel",
+      "ar": "إلغاء"
+    },
+    "search": {
+      "en": "Search by name, mobile or code",
+      "ar": "ابحث بالاسم أو الموبايل أو الكود"
+    },
+    "empty": {
+      "en": "No customers found",
+      "ar": "لا يوجد عملاء"
+    },
+    "editAction": {
+      "en": "Edit",
+      "ar": "تعديل"
+    },
+    "prev": {
+      "en": "Previous",
+      "ar": "السابق"
+    },
+    "next": {
+      "en": "Next",
+      "ar": "التالي"
+    },
+    "pageOf": {
+      "en": "Page {{page}} of {{total}}",
+      "ar": "صفحة {{page}} من {{total}}"
+    },
+    "errors": {
+      "name": {
+        "en": "Enter the customer's full name",
+        "ar": "أدخل الاسم الكامل للعميل"
+      },
+      "mobile": {
+        "en": "Enter a valid Egyptian mobile number",
+        "ar": "أدخل رقم موبايل مصري صحيح"
+      }
+    },
+    "addNew": {
+      "en": "Add new customer",
+      "ar": "إضافة عميل جديد"
+    }
+  },
+  "addresses": {
+    "title": {
+      "en": "Delivery locations",
+      "ar": "مواقع التوصيل"
+    },
+    "empty": {
+      "en": "No addresses yet",
+      "ar": "لا توجد عناوين بعد"
+    },
+    "untitled": {
+      "en": "Address",
+      "ar": "عنوان"
+    },
+    "default": {
+      "en": "Default",
+      "ar": "افتراضي"
+    },
+    "makeDefault": {
+      "en": "Make default",
+      "ar": "تعيين كافتراضي"
+    },
+    "setDefault": {
+      "en": "Use as default address",
+      "ar": "استخدمه كعنوان افتراضي"
+    },
+    "add": {
+      "en": "Add address",
+      "ar": "إضافة عنوان"
+    },
+    "edit": {
+      "en": "Edit address",
+      "ar": "تعديل العنوان"
+    },
+    "delete": {
+      "en": "Delete",
+      "ar": "حذف"
+    },
+    "confirmDelete": {
+      "en": "Delete this address?",
+      "ar": "حذف هذا العنوان؟"
+    },
+    "label": {
+      "en": "Label (e.g. Home)",
+      "ar": "التسمية (مثل المنزل)"
+    },
+    "city": {
+      "en": "City",
+      "ar": "المدينة"
+    },
+    "area": {
+      "en": "Area",
+      "ar": "المنطقة"
+    },
+    "street": {
+      "en": "Street",
+      "ar": "الشارع"
+    },
+    "building": {
+      "en": "Building",
+      "ar": "المبنى"
+    },
+    "floor": {
+      "en": "Floor",
+      "ar": "الدور"
+    },
+    "apartment": {
+      "en": "Apartment",
+      "ar": "الشقة"
+    },
+    "landmark": {
+      "en": "Landmark",
+      "ar": "علامة مميزة"
+    },
+    "viewMap": {
+      "en": "View on map",
+      "ar": "عرض على الخريطة"
+    },
+    "errors": {
+      "required": {
+        "en": "This field is required",
+        "ar": "هذا الحقل مطلوب"
+      }
+    }
+  },
+  "catalog": {
+    "categoriesTitle": {
+      "en": "Categories",
+      "ar": "الأقسام"
+    },
+    "productsTitle": {
+      "en": "Products",
+      "ar": "المنتجات"
+    },
+    "addCategory": {
+      "en": "Add category",
+      "ar": "إضافة قسم"
+    },
+    "editCategory": {
+      "en": "Edit category",
+      "ar": "تعديل القسم"
+    },
+    "addProduct": {
+      "en": "Add product",
+      "ar": "إضافة منتج"
+    },
+    "editProduct": {
+      "en": "Edit product",
+      "ar": "تعديل المنتج"
+    },
+    "nameEn": {
+      "en": "Name (English)",
+      "ar": "الاسم (إنجليزي)"
+    },
+    "nameEnOptional": {
+      "en": "Name (English, optional)",
+      "ar": "الاسم (إنجليزي، اختياري)"
+    },
+    "nameAr": {
+      "en": "Name (Arabic)",
+      "ar": "الاسم (عربي)"
+    },
+    "slug": {
+      "en": "Slug (e.g. cheese-dairy)",
+      "ar": "المعرّف (مثل cheese-dairy)"
+    },
+    "sortOrder": {
+      "en": "Sort order",
+      "ar": "ترتيب العرض"
+    },
+    "active": {
+      "en": "Active (visible to customers)",
+      "ar": "مفعّل (ظاهر للعملاء)"
+    },
+    "inactive": {
+      "en": "Inactive",
+      "ar": "غير مفعّل"
+    },
+    "delete": {
+      "en": "Delete",
+      "ar": "حذف"
+    },
+    "confirmDelete": {
+      "en": "Delete {{name}}?",
+      "ar": "حذف {{name}}؟"
+    },
+    "category": {
+      "en": "Category",
+      "ar": "القسم"
+    },
+    "allCategories": {
+      "en": "All categories",
+      "ar": "كل الأقسام"
+    },
+    "unit": {
+      "en": "Unit (e.g. 1 kg)",
+      "ar": "الوحدة (مثل 1 كجم)"
+    },
+    "price": {
+      "en": "Price (EGP)",
+      "ar": "السعر (جنيه)"
+    },
+    "compareAtPrice": {
+      "en": "Price before offer (optional)",
+      "ar": "السعر قبل العرض (اختياري)"
+    },
+    "stock": {
+      "en": "Stock",
+      "ar": "المخزون"
+    },
+    "search": {
+      "en": "Search products",
+      "ar": "ابحث عن المنتجات"
+    },
+    "empty": {
+      "en": "No products found",
+      "ar": "لا توجد منتجات"
+    },
+    "stockCount": {
+      "en": "Stock: {{count}}",
+      "ar": "المخزون: {{count}}"
+    },
+    "errors": {
+      "names": {
+        "en": "Enter both English and Arabic names",
+        "ar": "أدخل الاسمين العربي والإنجليزي"
+      },
+      "slug": {
+        "en": "Slug: lowercase letters, numbers and dashes",
+        "ar": "المعرّف: حروف إنجليزية صغيرة وأرقام وشرطات"
+      },
+      "sort": {
+        "en": "Sort order must be a whole number",
+        "ar": "الترتيب يجب أن يكون عددًا صحيحًا"
+      },
+      "nameAr": {
+        "en": "Enter the Arabic name",
+        "ar": "أدخل الاسم العربي"
+      },
+      "category": {
+        "en": "Choose a category",
+        "ar": "اختر القسم"
+      },
+      "price": {
+        "en": "Enter a valid price",
+        "ar": "أدخل سعرًا صحيحًا"
+      },
+      "compare": {
+        "en": "Price before offer must not be lower than price",
+        "ar": "السعر قبل العرض يجب ألا يقل عن السعر"
+      },
+      "stock": {
+        "en": "Stock must be a whole number",
+        "ar": "المخزون يجب أن يكون عددًا صحيحًا"
+      }
+    },
+    "addNewProduct": {
+      "en": "Add new product",
+      "ar": "إضافة منتج جديد"
+    },
+    "createProduct": {
+      "en": "Add product",
+      "ar": "إضافة المنتج"
+    },
+    "createCategory": {
+      "en": "Add category",
+      "ar": "إضافة القسم"
+    },
+    "image": {
+      "en": "Product image",
+      "ar": "صورة المنتج"
+    },
+    "uploadImage": {
+      "en": "Upload image",
+      "ar": "رفع صورة"
+    },
+    "replaceImage": {
+      "en": "Replace image",
+      "ar": "استبدال الصورة"
+    },
+    "removeImage": {
+      "en": "Remove",
+      "ar": "إزالة"
+    },
+    "uploading": {
+      "en": "Uploading…",
+      "ar": "جارٍ الرفع…"
+    },
+    "imagePreview": {
+      "en": "Image preview",
+      "ar": "معاينة الصورة"
+    },
+    "imageHint": {
+      "en": "PNG, JPEG or WebP, up to 2 MB.",
+      "ar": "PNG أو JPEG أو WebP بحد أقصى 2 ميجابايت."
+    },
+    "imageInvalid": {
+      "en": "Choose a PNG, JPEG or WebP image up to 2 MB.",
+      "ar": "اختر صورة PNG أو JPEG أو WebP بحجم لا يتجاوز 2 ميجابايت."
+    }
+  }
+}

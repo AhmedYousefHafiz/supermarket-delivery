@@ -1,0 +1,142 @@
+{
+  "app": {
+    "name": {
+      "en": "Supermarket Delivery",
+      "ar": "توصيل السوبرماركت"
+    },
+    "tagline": {
+      "en": "Fresh groceries, delivered fast",
+      "ar": "بقالة طازجة، توصيل سريع"
+    }
+  },
+  "common": {
+    "loading": {
+      "en": "Loading…",
+      "ar": "جارٍ التحميل…"
+    },
+    "error": {
+      "en": "Something went wrong. Please try again.",
+      "ar": "حدث خطأ ما. يرجى المحاولة مرة أخرى."
+    },
+    "logout": {
+      "en": "Log out",
+      "ar": "تسجيل الخروج"
+    },
+    "language": {
+      "en": "العربية",
+      "ar": "English"
+    },
+    "sampleData": {
+      "en": "Sample data – not connected to the API yet",
+      "ar": "بيانات تجريبية – غير متصلة بالخادم بعد"
+    },
+    "items": {
+      "en": "{{count}} items",
+      "ar": "{{count}} منتجات"
+    },
+    "minutes": {
+      "en": "{{count}} min",
+      "ar": "{{count}} دقيقة"
+    },
+    "units": {
+      "kg": {
+        "en": "kg",
+        "ar": "كجم"
+      },
+      "piece": {
+        "en": "piece",
+        "ar": "قطعة"
+      },
+      "pack": {
+        "en": "pack",
+        "ar": "عبوة"
+      },
+      "litre": {
+        "en": "litre",
+        "ar": "لتر"
+      }
+    }
+  },
+  "nav": {
+    "customerHome": {
+      "en": "Home",
+      "ar": "الرئيسية"
+    },
+    "employeeDashboard": {
+      "en": "Orders",
+      "ar": "الطلبات"
+    },
+    "adminDashboard": {
+      "en": "Admin",
+      "ar": "الإدارة"
+    },
+    "menu": {
+      "en": "Main navigation",
+      "ar": "التنقل الرئيسي"
+    },
+    "adminCustomers": {
+      "en": "Customers",
+      "ar": "العملاء"
+    },
+    "basket": {
+      "en": "Basket",
+      "ar": "السلة"
+    },
+    "adminCategories": {
+      "en": "Categories",
+      "ar": "الأقسام"
+    },
+    "adminProducts": {
+      "en": "Products",
+      "ar": "المنتجات"
+    },
+    "myDeliveries": {
+      "en": "My deliveries",
+      "ar": "توصيلاتي"
+    },
+    "adminDelivery": {
+      "en": "Delivery team",
+      "ar": "فريق التوصيل"
+    }
+  },
+  "roles": {
+    "customer": {
+      "en": "Customer",
+      "ar": "عميل"
+    },
+    "employee": {
+      "en": "Employee",
+      "ar": "موظف"
+    },
+    "admin": {
+      "en": "Admin",
+      "ar": "مسؤول"
+    },
+    "delivery": {
+      "en": "Delivery",
+      "ar": "مندوب توصيل"
+    }
+  },
+  "status": {
+    "pending": {
+      "en": "Pending",
+      "ar": "قيد الانتظار"
+    },
+    "preparing": {
+      "en": "Preparing",
+      "ar": "قيد التجهيز"
+    },
+    "out_for_delivery": {
+      "en": "Out for delivery",
+      "ar": "في الطريق"
+    },
+    "delivered": {
+      "en": "Delivered",
+      "ar": "تم التسليم"
+    },
+    "cancelled": {
+      "en": "Cancelled",
+      "ar": "ملغي"
+    }
+  }
+}
