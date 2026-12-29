@@ -10,7 +10,7 @@ import { escapeRegex, paginationMeta } from '../../core/http/pagination.js';
 import type { AuditService, RequestContext } from '../audit/audit.service.js';
 import { AddressModel } from '../addresses/address.model.js';
 import type { AddressDoc } from '../addresses/address.model.js';
-import { ProductModel } from '../catalog/catalog.model.js';
+import { effectivePrice, ProductModel } from '../catalog/catalog.model.js';
 import { UserModel } from '../users/user.model.js';
 import { CustomerModel } from '../customers/customer.model.js';
 import { OrderModel } from './order.model.js';
@@ -286,7 +286,7 @@ export class OrderService {
       productId: p._id,
       nameAr: p.nameAr,
       unit: p.unit,
-      price: p.price,
+      price: effectivePrice(p),
       quantity: quantities.get(p.id)!,
     }));
     const total = items.reduce((sum, i) => sum + i.quantity * i.price, 0);

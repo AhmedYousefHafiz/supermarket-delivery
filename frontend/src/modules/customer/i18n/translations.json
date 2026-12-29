@@ -32,6 +32,18 @@
       "en": "Add",
       "ar": "إضافة"
     },
+    "off": {
+      "en": "OFF {{percent}}%",
+      "ar": "خصم {{percent}}%"
+    },
+    "offerEndsToday": {
+      "en": "Ends today",
+      "ar": "ينتهي اليوم"
+    },
+    "offerEndsDays": {
+      "en": "Ends in {{count}} days",
+      "ar": "ينتهى خلال {{count}} أيام"
+    },
     "addNamed": {
       "en": "Add {{name}} to basket",
       "ar": "أضف {{name}} إلى السلة"

@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { booleanQuery, objectIdSchema, paginationSchema } from '../../core/http/pagination.js';
 
 const price = z.number().min(0).max(1_000_000);
+const offerEndsAt = z.iso.datetime({ offset: true }).transform((v) => new Date(v));
 /** An external http(s) URL or an image uploaded through /catalog/images. */
 const imageUrl = z.union([
   z.url({ protocol: /^https?$/ }).max(500),
@@ -36,6 +37,7 @@ export const createProductSchema = z
     categoryId: objectIdSchema,
     price,
     compareAtPrice: price.optional(),
+    offerEndsAt: offerEndsAt.optional(),
     unit: z.string().trim().min(1).max(40).optional(),
     imageUrl: imageUrl.optional(),
     stock: z.number().int().min(0).max(1_000_000).default(0),
@@ -45,6 +47,10 @@ export const createProductSchema = z
   .refine((v) => v.compareAtPrice === undefined || v.compareAtPrice >= v.price, {
     message: 'compareAtPrice must not be lower than price',
     path: ['compareAtPrice'],
+  })
+  .refine((v) => v.offerEndsAt === undefined || v.compareAtPrice !== undefined, {
+    message: 'offerEndsAt requires compareAtPrice',
+    path: ['offerEndsAt'],
   });
 
 export const updateProductSchema = z
@@ -54,6 +60,7 @@ export const updateProductSchema = z
     categoryId: objectIdSchema,
     price,
     compareAtPrice: price.nullable(),
+    offerEndsAt: offerEndsAt.nullable(),
     unit: z.string().trim().min(1).max(40).nullable(),
     imageUrl: imageUrl.nullable(),
     stock: z.number().int().min(0).max(1_000_000),

@@ -60,6 +60,41 @@ describe('catalog', () => {
     expect(patched.body.data.compareAtPrice).toBeUndefined();
   });
 
+  it('supports offer expiry and reverts the price once it passes', async () => {
+    const post = (b: object) =>
+      request(app).post('/api/v1/catalog/products').set(bearer(manager)).send(b);
+    const future = new Date(Date.now() + 2 * 86_400_000).toISOString();
+    const live = await post({
+      nameAr: 'عرض',
+      categoryId,
+      price: 28,
+      compareAtPrice: 30,
+      offerEndsAt: future,
+    }).expect(201);
+    expect(live.body.data.onOffer).toBe(true);
+    expect(live.body.data.offerEndsAt).toBe(future);
+
+    await post({ nameAr: 'x', categoryId, price: 28, offerEndsAt: future }).expect(422);
+
+    const past = new Date(Date.now() - 1000).toISOString();
+    const expired = await post({
+      nameAr: 'منتهي',
+      categoryId,
+      price: 28,
+      compareAtPrice: 30,
+      offerEndsAt: past,
+    }).expect(201);
+    expect(expired.body.data).toMatchObject({ onOffer: false, price: 30 });
+    expect(expired.body.data.offerEndsAt).toBeUndefined();
+
+    const cleared = await request(app)
+      .patch(`/api/v1/catalog/products/${live.body.data.id}`)
+      .set(bearer(manager))
+      .send({ compareAtPrice: null })
+      .expect(200);
+    expect(cleared.body.data.offerEndsAt).toBeUndefined();
+  });
+
   it('validates products', async () => {
     const post = (b: object) =>
       request(app).post('/api/v1/catalog/products').set(bearer(manager)).send(b);

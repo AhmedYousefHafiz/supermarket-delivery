@@ -12,6 +12,10 @@ export interface Product {
   icon: string;
   name: Localized;
   price: number;
+  /** Price before the offer; a value above `price` marks the product as on offer. */
+  compareAtPrice?: number;
+  /** ISO time the offer ends (live catalogue only). */
+  offerEndsAt?: string;
   unit: 'kg' | 'piece' | 'pack' | 'litre';
   /** Free-text unit from the live catalogue (e.g. "1 L"); takes precedence over `unit`. */
   unitLabel?: string;

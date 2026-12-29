@@ -19,6 +19,8 @@ export interface IProduct {
   price: number;
   /** Price before the offer; a value above `price` marks the product as on offer. */
   compareAtPrice?: number;
+  /** When set, the offer stops at this instant and the price reverts to `compareAtPrice`. */
+  offerEndsAt?: Date;
   unit?: string;
   imageUrl?: string;
   /** Units on hand; orders deduct from it and cancellations return it. */
@@ -57,6 +59,7 @@ const productSchema = new Schema<IProduct>(
     categoryId: { type: Schema.Types.ObjectId, ref: 'Category', required: true },
     price: { type: Number, required: true, min: 0 },
     compareAtPrice: { type: Number, min: 0 },
+    offerEndsAt: { type: Date },
     unit: { type: String, trim: true, maxlength: 40 },
     imageUrl: { type: String, trim: true, maxlength: 500 },
     stock: { type: Number, default: 0, min: 0, validate: Number.isInteger },
@@ -65,6 +68,20 @@ const productSchema = new Schema<IProduct>(
   { timestamps: true },
 );
 productSchema.index({ categoryId: 1, isActive: 1, nameAr: 1 });
+
+type PricedProduct = Pick<IProduct, 'price' | 'compareAtPrice' | 'offerEndsAt'>;
+
+const hasOffer = (p: PricedProduct): boolean =>
+  p.compareAtPrice !== undefined && p.compareAtPrice !== null && p.compareAtPrice > p.price;
+const hasExpired = (p: PricedProduct, now: Date): boolean =>
+  p.offerEndsAt !== undefined && p.offerEndsAt !== null && p.offerEndsAt <= now;
+
+export const isOfferActive = (p: PricedProduct, now = new Date()): boolean =>
+  hasOffer(p) && !hasExpired(p, now);
+
+/** The price to charge now: an expired offer reverts to the pre-offer price. */
+export const effectivePrice = (p: PricedProduct, now = new Date()): number =>
+  hasOffer(p) && hasExpired(p, now) ? p.compareAtPrice! : p.price;
 
 export const CategoryModel = model<ICategory>('Category', categorySchema);
 export const ProductModel = model<IProduct>('Product', productSchema);

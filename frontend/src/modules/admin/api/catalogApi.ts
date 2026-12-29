@@ -26,6 +26,8 @@ export interface AdminProduct {
   categoryId: string;
   price: number;
   compareAtPrice?: number;
+  /** ISO time the offer ends; afterwards the price reverts to `compareAtPrice`. */
+  offerEndsAt?: string;
   unit?: string;
   imageUrl?: string;
   stock: number;
@@ -38,6 +40,7 @@ export interface ProductInput {
   categoryId: string;
   price: number;
   compareAtPrice?: number | null;
+  offerEndsAt?: string | null;
   unit?: string | null;
   imageUrl?: string | null;
   stock: number;
@@ -124,6 +127,7 @@ export async function saveProduct(
       return Object.assign(existing, input, {
         nameEn: input.nameEn ?? undefined,
         compareAtPrice: input.compareAtPrice ?? undefined,
+        offerEndsAt: input.offerEndsAt ?? undefined,
         unit: input.unit ?? undefined,
         imageUrl: input.imageUrl ?? undefined,
       });
@@ -133,6 +137,7 @@ export async function saveProduct(
       id: `p${mockSeq++}`,
       nameEn: input.nameEn ?? undefined,
       compareAtPrice: input.compareAtPrice ?? undefined,
+      offerEndsAt: input.offerEndsAt ?? undefined,
       unit: input.unit ?? undefined,
       imageUrl: input.imageUrl ?? undefined,
     };

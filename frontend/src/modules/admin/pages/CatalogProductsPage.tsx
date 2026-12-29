@@ -24,6 +24,7 @@ interface FormState {
   categoryId: string;
   price: string;
   compareAtPrice: string;
+  offerEndsAt: string;
   unit: string;
   imageUrl: string;
   stock: string;
@@ -35,11 +36,19 @@ const EMPTY: FormState = {
   categoryId: '',
   price: '',
   compareAtPrice: '',
+  offerEndsAt: '',
   unit: '',
   imageUrl: '',
   stock: '0',
   isActive: true,
 };
+
+/** Formats an ISO time for `<input type="datetime-local">` (local zone, minute precision). */
+function toLocalInput(iso: string): string {
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
 
 export function CatalogProductsPage() {
   const { t } = useTranslation();
@@ -99,6 +108,10 @@ export function CatalogProductsPage() {
           categoryId: form.categoryId,
           price: Number(form.price),
           compareAtPrice: form.compareAtPrice.trim() ? Number(form.compareAtPrice) : null,
+          offerEndsAt:
+            form.compareAtPrice.trim() && form.offerEndsAt
+              ? new Date(form.offerEndsAt).toISOString()
+              : null,
           unit: form.unit.trim() || null,
           imageUrl: form.imageUrl.trim() || null,
           stock: Number(form.stock),
@@ -132,6 +145,7 @@ export function CatalogProductsPage() {
       categoryId: p.categoryId,
       price: String(p.price),
       compareAtPrice: p.compareAtPrice === undefined ? '' : String(p.compareAtPrice),
+      offerEndsAt: p.offerEndsAt ? toLocalInput(p.offerEndsAt) : '',
       unit: p.unit ?? '',
       imageUrl: p.imageUrl ?? '',
       stock: String(p.stock),
@@ -152,6 +166,12 @@ export function CatalogProductsPage() {
     if (compare !== undefined && (!Number.isFinite(compare) || compare < price)) {
       return setFormError(t('catalog.errors.compare'));
     }
+    if (compare !== undefined && form.offerEndsAt) {
+      const endsAt = new Date(form.offerEndsAt).getTime();
+      if (!Number.isFinite(endsAt) || endsAt <= Date.now()) {
+        return setFormError(t('catalog.errors.offerEnds'));
+      }
+    }
     if (!Number.isInteger(stock) || stock < 0) return setFormError(t('catalog.errors.stock'));
     setFormError(null);
     save.mutate();
@@ -167,6 +187,7 @@ export function CatalogProductsPage() {
     key: keyof Omit<FormState, 'isActive' | 'categoryId'>,
     label: string,
     dir?: 'ltr',
+    type = 'text',
   ) => (
     <div>
       <label htmlFor={`prod-${key}`} className="text-sm font-medium text-slate-700">
@@ -175,6 +196,7 @@ export function CatalogProductsPage() {
       <input
         id={`prod-${key}`}
         dir={dir}
+        type={type}
         value={form[key]}
         onChange={(e) => setForm({ ...form, [key]: e.target.value })}
         className={`${inputClass} text-start`}
@@ -322,6 +344,8 @@ export function CatalogProductsPage() {
               {text('unit', t('catalog.unit'))}
               {text('price', t('catalog.price'), 'ltr')}
               {text('compareAtPrice', t('catalog.compareAtPrice'), 'ltr')}
+              {form.compareAtPrice.trim() &&
+                text('offerEndsAt', t('catalog.offerEndsAt'), 'ltr', 'datetime-local')}
               {text('stock', t('catalog.stock'), 'ltr')}
             </div>
             <div className="space-y-2">

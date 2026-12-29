@@ -358,6 +358,10 @@
       "en": "Price before offer (optional)",
       "ar": "السعر قبل العرض (اختياري)"
     },
+    "offerEndsAt": {
+      "en": "Offer ends at (optional)",
+      "ar": "ينتهي العرض في (اختياري)"
+    },
     "stock": {
       "en": "Stock",
       "ar": "المخزون"
@@ -402,6 +406,10 @@
       "compare": {
         "en": "Price before offer must not be lower than price",
         "ar": "السعر قبل العرض يجب ألا يقل عن السعر"
+      },
+      "offerEnds": {
+        "en": "Offer end time must be in the future",
+        "ar": "يجب أن يكون وقت انتهاء العرض في المستقبل"
       },
       "stock": {
         "en": "Stock must be a whole number",

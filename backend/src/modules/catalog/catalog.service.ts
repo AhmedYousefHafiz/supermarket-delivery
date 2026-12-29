@@ -3,7 +3,7 @@ import type { Actor } from '../../core/auth/actor.js';
 import { ConflictError, NotFoundError, ValidationError } from '../../core/errors/AppError.js';
 import { escapeRegex, paginationMeta, skipOf } from '../../core/http/pagination.js';
 import { OrderModel } from '../orders/order.model.js';
-import { CategoryModel, ProductModel } from './catalog.model.js';
+import { CategoryModel, effectivePrice, isOfferActive, ProductModel } from './catalog.model.js';
 import type { CategoryDoc, IProduct, ProductDoc } from './catalog.model.js';
 import type {
   CreateCategoryInput,
@@ -25,19 +25,23 @@ export const toPublicCategory = (c: CategoryDoc) => ({
   isActive: c.isActive,
 });
 
-export const toPublicProduct = (p: ProductDoc) => ({
-  id: p.id,
-  nameAr: p.nameAr,
-  nameEn: p.nameEn,
-  categoryId: p.categoryId.toString(),
-  price: p.price,
-  compareAtPrice: p.compareAtPrice,
-  onOffer: p.compareAtPrice !== undefined && p.compareAtPrice > p.price,
-  unit: p.unit,
-  imageUrl: p.imageUrl,
-  stock: p.stock ?? 0,
-  isActive: p.isActive,
-});
+export const toPublicProduct = (p: ProductDoc) => {
+  const onOffer = isOfferActive(p);
+  return {
+    id: p.id,
+    nameAr: p.nameAr,
+    nameEn: p.nameEn,
+    categoryId: p.categoryId.toString(),
+    price: effectivePrice(p),
+    compareAtPrice: onOffer ? p.compareAtPrice : undefined,
+    offerEndsAt: onOffer ? p.offerEndsAt : undefined,
+    onOffer,
+    unit: p.unit,
+    imageUrl: p.imageUrl,
+    stock: p.stock ?? 0,
+    isActive: p.isActive,
+  };
+};
 
 const isDuplicate = (error: unknown): boolean =>
   typeof error === 'object' && error !== null && (error as { code?: number }).code === 11000;
@@ -108,7 +112,10 @@ export class CatalogService {
       const regex = new RegExp(escapeRegex(query.q), 'i');
       filter.$or = [{ nameAr: regex }, { nameEn: regex }];
     }
-    if (query.offers) filter.$expr = { $gt: ['$compareAtPrice', '$price'] };
+    if (query.offers) {
+      filter.$expr = { $gt: ['$compareAtPrice', '$price'] };
+      filter.$and = [{ $or: [{ offerEndsAt: null }, { offerEndsAt: { $gt: new Date() } }] }];
+    }
 
     const [items, total] = await Promise.all([
       ProductModel.find(filter)
@@ -146,7 +153,14 @@ export class CatalogService {
         { field: 'compareAtPrice', message: 'compareAtPrice must not be lower than price' },
       ]);
     }
+    if (input.offerEndsAt && (compare === null || compare === undefined)) {
+      throw new ValidationError([
+        { field: 'offerEndsAt', message: 'offerEndsAt requires compareAtPrice' },
+      ]);
+    }
     const { $set, $unset } = splitUpdate(input);
+    // Removing the offer must not leave a dangling expiry behind.
+    if (compare === null || compare === undefined) $unset.offerEndsAt = 1;
     const updated = await ProductModel.findByIdAndUpdate(
       id,
       {

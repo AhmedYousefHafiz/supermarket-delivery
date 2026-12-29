@@ -913,6 +913,11 @@ export const openApiDocument = {
           categoryId: { type: 'string' },
           price: { type: 'number', description: 'EGP' },
           compareAtPrice: { type: 'number', description: 'Price before the offer' },
+          offerEndsAt: {
+            type: 'string',
+            format: 'date-time',
+            description: 'Offer expiry; afterwards the price reverts to the pre-offer price',
+          },
           onOffer: { type: 'boolean' },
           unit: { type: 'string' },
           imageUrl: { type: 'string' },

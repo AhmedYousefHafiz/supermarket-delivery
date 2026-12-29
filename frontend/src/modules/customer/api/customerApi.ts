@@ -17,6 +17,8 @@ interface ApiProduct {
   nameAr: string;
   nameEn?: string;
   price: number;
+  compareAtPrice?: number;
+  offerEndsAt?: string;
   unit?: string;
   stock?: number;
   imageUrl?: string;
@@ -46,6 +48,8 @@ const toProduct = (p: ApiProduct): Product => ({
   icon: '🛒',
   name: { en: p.nameEn ?? p.nameAr, ar: p.nameAr },
   price: p.price,
+  compareAtPrice: p.compareAtPrice,
+  offerEndsAt: p.offerEndsAt,
   unit: 'piece',
   unitLabel: p.unit,
   stock: p.stock,
