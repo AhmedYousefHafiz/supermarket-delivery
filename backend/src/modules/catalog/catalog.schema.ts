@@ -4,7 +4,7 @@ import { booleanQuery, objectIdSchema, paginationSchema } from '../../core/http/
 const price = z.number().min(0).max(1_000_000);
 const offerEndsAt = z.iso.datetime({ offset: true }).transform((v) => new Date(v));
 /** An external http(s) URL or an image uploaded through /catalog/images. */
-const imageUrl = z.union([
+export const imageUrl = z.union([
   z.url({ protocol: /^https?$/ }).max(500),
   z.string().regex(/^\/api\/v1\/catalog\/images\/[0-9a-f-]{36}\.(png|jpg|webp)$/),
 ]);

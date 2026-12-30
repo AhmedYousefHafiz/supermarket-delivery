@@ -55,6 +55,14 @@
         "en": "litre",
         "ar": "لتر"
       }
+    },
+    "cancel": {
+      "en": "Cancel",
+      "ar": "إلغاء"
+    },
+    "close": {
+      "en": "Close",
+      "ar": "إغلاق"
     }
   },
   "nav": {
@@ -97,6 +105,14 @@
     "adminDelivery": {
       "en": "Delivery team",
       "ar": "فريق التوصيل"
+    },
+    "adminNewOrder": {
+      "en": "New order",
+      "ar": "طلب جديد"
+    },
+    "adminOffers": {
+      "en": "Best offers",
+      "ar": "أفضل العروض"
     }
   },
   "roles": {

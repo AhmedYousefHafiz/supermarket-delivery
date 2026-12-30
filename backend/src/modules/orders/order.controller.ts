@@ -4,8 +4,10 @@ import { validated } from '../../core/middleware/validate.js';
 import { requestContext } from '../audit/audit.service.js';
 import type {
   AssignOrderInput,
+  EditOrderInput,
   ListOrdersQuery,
   PlaceOrderInput,
+  StaffPlaceOrderInput,
   UpdateOrderStatusInput,
 } from './order.schema.js';
 import type { OrderService } from './order.service.js';
@@ -36,6 +38,23 @@ export class OrderController {
     sendSuccess(res, await this.service.place(res.locals.auth!, body, requestContext(req)), {
       status: 201,
     });
+  };
+
+  placeForCustomer = async (req: Request, res: Response): Promise<void> => {
+    const { body } = validated<StaffPlaceOrderInput>(res);
+    sendSuccess(
+      res,
+      await this.service.placeForCustomer(res.locals.auth!, body, requestContext(req)),
+      { status: 201 },
+    );
+  };
+
+  edit = async (req: Request, res: Response): Promise<void> => {
+    const { body, params } = validated<EditOrderInput, unknown, IdParams>(res);
+    sendSuccess(
+      res,
+      await this.service.edit(res.locals.auth!, params.id, body, requestContext(req)),
+    );
   };
 
   get = async (_req: Request, res: Response): Promise<void> => {

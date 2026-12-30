@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { OrderTimeline } from '../../../shared/components/OrderTimeline';
+import { OrderEditor } from '../../admin/components/OrderEditor';
 import { StatusBadge } from '../../../shared/components/StatusBadge';
 import type { OrderStatus } from '../../../shared/types';
 import { useAuthStore } from '../../../core/stores/authStore';
@@ -26,6 +28,7 @@ export function StaffOrderList({ orders }: { orders: StaffOrder[] }) {
     onSettled: () => queryClient.invalidateQueries({ queryKey: ['employee', 'orders'] }),
   });
 
+  const [editing, setEditing] = useState<StaffOrder | null>(null);
   const isAdmin = useAuthStore((s) => s.user?.role === 'admin');
   const drivers = useQuery({
     queryKey: ['admin', 'delivery'],
@@ -89,6 +92,15 @@ export function StaffOrderList({ orders }: { orders: StaffOrder[] }) {
               )}
               {new Date(order.createdAt).toLocaleString(i18n.language)}
             </p>
+            {isAdmin && !FINAL.includes(order.status) && (
+              <button
+                type="button"
+                onClick={() => setEditing(order)}
+                className="rounded-lg border border-slate-300 px-3 py-1 text-sm hover:bg-slate-50"
+              >
+                ✏️ {t('orderEditor.edit')}
+              </button>
+            )}
             {order.statusHistory && <OrderTimeline history={order.statusHistory} />}
             {isAdmin && !FINAL.includes(order.status) && (
               <select
@@ -131,6 +143,7 @@ export function StaffOrderList({ orders }: { orders: StaffOrder[] }) {
           </li>
         ))}
       </ul>
+      {editing && <OrderEditor order={editing} onClose={() => setEditing(null)} />}
     </>
   );
 }

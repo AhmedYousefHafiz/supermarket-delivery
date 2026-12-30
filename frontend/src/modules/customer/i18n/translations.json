@@ -111,6 +111,14 @@
     "soldOut": {
       "en": "Sold out",
       "ar": "نفد المخزون"
+    },
+    "offerValidUntil": {
+      "en": "Valid until {{date}}",
+      "ar": "صالح حتى {{date}}"
+    },
+    "bestOffers": {
+      "en": "Best offers",
+      "ar": "أفضل العروض"
     }
   }
 }

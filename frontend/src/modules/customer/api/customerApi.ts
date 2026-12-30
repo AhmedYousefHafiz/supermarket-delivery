@@ -64,7 +64,7 @@ const toCategory = (c: ApiCategory): Category => ({
 
 const FINAL_STATUSES: OrderStatus[] = ['delivered', 'cancelled'];
 
-export async function fetchCustomerHome(): Promise<CustomerHomeData> {
+export async function fetchCustomerHome(includeOrders = true): Promise<CustomerHomeData> {
   if (env.useMocks) {
     await delay();
     return customerHomeMock;
@@ -72,7 +72,9 @@ export async function fetchCustomerHome(): Promise<CustomerHomeData> {
   const [categories, products, orders] = await Promise.all([
     httpClient.get<{ data: ApiCategory[] }>('/catalog/categories'),
     httpClient.get<{ data: ApiProduct[] }>('/catalog/products', { params: { limit: 12 } }),
-    httpClient.get<{ data: ApiOrder[] }>('/orders/mine'),
+    includeOrders
+      ? httpClient.get<{ data: ApiOrder[] }>('/orders/mine')
+      : Promise.resolve({ data: { data: [] as ApiOrder[] } }),
   ]);
   const active = orders.data.data.find((o) => !FINAL_STATUSES.includes(o.status));
   return {

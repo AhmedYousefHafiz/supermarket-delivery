@@ -18,8 +18,10 @@ import type { IOrder, IOrderItem, OrderDoc, OrderStatus } from './order.model.js
 import type { OrderRepository } from './order.repository.js';
 import type {
   AssignOrderInput,
+  EditOrderInput,
   ListOrdersQuery,
   PlaceOrderInput,
+  StaffPlaceOrderInput,
   UpdateOrderStatusInput,
 } from './order.schema.js';
 
@@ -83,6 +85,15 @@ export const toPublicOrder = (order: OrderDoc) => {
     createdAt: order.createdAt,
     updatedAt: order.updatedAt,
   };
+};
+
+const itemsTextOf = (items: IOrderItem[]): string => {
+  const total = items.reduce((sum, i) => sum + i.quantity * i.price, 0);
+  const lines = items.map(
+    (i) =>
+      `${i.quantity} x ${i.nameAr}${i.unit ? ` (${i.unit})` : ''} - ${i.quantity * i.price} EGP`,
+  );
+  return `${lines.join('\n')}\nTotal: ${total} EGP`;
 };
 
 export const addressText = (a: AddressDoc): string =>
@@ -258,26 +269,115 @@ export class OrderService {
 
   /** Customer checkout: prices are read server-side so the client cannot set them. */
   async place(actor: Actor, input: PlaceOrderInput, ctx: RequestContext) {
-    const customer = await CustomerModel.findById(actor.sub).exec();
-    if (!customer || customer.status !== 'active') {
+    return this.createFor(actor.sub, 'customer', actor.sub, input, 'app', ctx);
+  }
+
+  /** Staff checkout on behalf of a customer; same server-side pricing and stock rules. */
+  async placeForCustomer(actor: Actor, input: StaffPlaceOrderInput, ctx: RequestContext) {
+    return this.createFor(input.customerId, 'employee', actor.sub, input, 'staff', ctx);
+  }
+
+  private async createFor(
+    customerId: string,
+    actorKind: 'customer' | 'employee',
+    actorId: string,
+    input: PlaceOrderInput,
+    source: IOrder['source'],
+    ctx: RequestContext,
+  ) {
+    const customer = await CustomerModel.findById(customerId).exec();
+    if (!customer) throw new NotFoundError('Customer not found');
+    if (customer.status !== 'active') {
       throw new ForbiddenError('This customer cannot place orders');
     }
-    const quantities = new Map<string, number>();
-    for (const item of input.items) {
-      quantities.set(item.productId, (quantities.get(item.productId) ?? 0) + item.quantity);
-    }
-    const products = await ProductModel.find({
-      _id: { $in: [...quantities.keys()] },
-      isActive: true,
-    }).exec();
-    if (products.length !== quantities.size) {
-      throw new BadRequestError('One or more products are unavailable');
-    }
+    const address = await this.resolveAddress(customer._id, input);
+    if (!address) throw new BadRequestError('Provide an address');
+    const items = await this.priceLines(input.items, []);
 
+    await this.reserveStock(items);
+    let order;
+    try {
+      order = await this.orders.create({
+        customerId: customer._id,
+        itemsText: itemsTextOf(items),
+        items,
+        address,
+        source,
+      });
+    } catch (error) {
+      await this.releaseStock(items);
+      throw error;
+    }
+    await this.audit.record({
+      action: 'order.created',
+      actorKind,
+      actorId,
+      targetType: 'order',
+      targetId: order._id,
+      metadata: { source, items: input.items.length },
+      ...ctx,
+    });
+    return toPublicOrder(order);
+  }
+
+  /** Staff edit of an open order: swaps its lines (restocking the old ones) and/or its address. */
+  async edit(actor: Actor, id: string, input: EditOrderInput, ctx: RequestContext) {
+    const order = await this.orders.findById(id);
+    if (!order) throw new NotFoundError('Order not found');
+    if (TERMINAL.has(order.status)) {
+      throw new BadRequestError(`A ${order.status} order cannot be edited`);
+    }
+    const customerId = (
+      order.populated('customerId') !== undefined
+        ? (order.customerId as unknown as { _id: Types.ObjectId })._id
+        : order.customerId
+    ) as Types.ObjectId;
+
+    const address = await this.resolveAddress(customerId, input);
+    if (address) order.address = address;
+
+    if (input.items) {
+      const oldItems = order.items.map((i) => ({
+        productId: i.productId,
+        nameAr: i.nameAr,
+        unit: i.unit,
+        price: i.price,
+        quantity: i.quantity,
+      }));
+      const items = await this.priceLines(input.items, oldItems);
+      await this.releaseStock(oldItems);
+      try {
+        await this.reserveStock(items);
+      } catch (error) {
+        await this.reserveStock(oldItems).catch(() => undefined);
+        throw error;
+      }
+      order.items = items as typeof order.items;
+      order.itemsText = itemsTextOf(items);
+    }
+    await order.save();
+    await this.audit.record({
+      action: 'order.edited',
+      actorKind: 'employee',
+      actorId: actor.sub,
+      targetType: 'order',
+      targetId: order._id,
+      metadata: { items: input.items?.length, address: Boolean(address) },
+      ...ctx,
+    });
+    return toPublicOrder(order);
+  }
+
+  /** Resolves the delivery address from a saved address, free text and/or a shared location. */
+  private async resolveAddress(
+    customerId: Types.ObjectId | string,
+    input: Pick<PlaceOrderInput, 'addressId' | 'addressText' | 'location'>,
+  ): Promise<IOrder['address'] | undefined> {
+    if (!input.addressId && !input.addressText && !input.location) return undefined;
     let address: IOrder['address'];
     if (input.addressId) {
       const saved = await AddressModel.findById(input.addressId).exec();
-      if (!saved || !saved.customerId.equals(customer._id)) {
+      if (!saved || !saved.customerId.equals(customerId)) {
         throw new NotFoundError('Address not found');
       }
       address = { addressId: saved._id, text: addressText(saved), location: saved.location };
@@ -291,44 +391,32 @@ export class OrderService {
     if (input.location) {
       address.location = { type: 'Point', coordinates: [input.location.lng, input.location.lat] };
     }
+    return address;
+  }
 
-    const items = products.map((p) => ({
+  /** Prices lines at the current offer-aware price; lines already on the order keep their price. */
+  private async priceLines(
+    requested: { productId: string; quantity: number }[],
+    existing: IOrderItem[],
+  ): Promise<IOrderItem[]> {
+    const quantities = new Map<string, number>();
+    for (const item of requested) {
+      quantities.set(item.productId, (quantities.get(item.productId) ?? 0) + item.quantity);
+    }
+    const products = await ProductModel.find({
+      _id: { $in: [...quantities.keys()] },
+      isActive: true,
+    }).exec();
+    if (products.length !== quantities.size) {
+      throw new BadRequestError('One or more products are unavailable');
+    }
+    return products.map((p) => ({
       productId: p._id,
       nameAr: p.nameAr,
       unit: p.unit,
-      price: effectivePrice(p),
+      price: existing.find((e) => e.productId.equals(p._id))?.price ?? effectivePrice(p),
       quantity: quantities.get(p.id)!,
     }));
-    const total = items.reduce((sum, i) => sum + i.quantity * i.price, 0);
-    const lines = items.map(
-      (i) =>
-        `${i.quantity} x ${i.nameAr}${i.unit ? ` (${i.unit})` : ''} - ${i.quantity * i.price} EGP`,
-    );
-
-    await this.reserveStock(items);
-    let order;
-    try {
-      order = await this.orders.create({
-        customerId: customer._id,
-        itemsText: `${lines.join('\n')}\nTotal: ${total} EGP`,
-        items,
-        address,
-        source: 'app',
-      });
-    } catch (error) {
-      await this.releaseStock(items);
-      throw error;
-    }
-    await this.audit.record({
-      action: 'order.created',
-      actorKind: 'customer',
-      actorId: customer._id,
-      targetType: 'order',
-      targetId: order._id,
-      metadata: { source: 'app', items: input.items.length },
-      ...ctx,
-    });
-    return toPublicOrder(order);
   }
 
   /** Atomic per-product deduction; rolls back earlier lines if any product runs short. */

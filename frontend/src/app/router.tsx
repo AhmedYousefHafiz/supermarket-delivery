@@ -2,6 +2,8 @@ import { Navigate, createBrowserRouter } from 'react-router-dom';
 import type { RouteObject } from 'react-router-dom';
 import { useAuthStore } from '../core/stores/authStore';
 import { AdminDashboardPage } from '../modules/admin/pages/AdminDashboardPage';
+import { CatalogOffersPage } from '../modules/admin/pages/CatalogOffersPage';
+import { StaffShopLayout } from '../modules/admin/pages/StaffShopLayout';
 import { CustomersPage } from '../modules/admin/pages/CustomersPage';
 import { CustomerLoginPage } from '../modules/auth/pages/CustomerLoginPage';
 import { LoginPage } from '../modules/auth/pages/LoginPage';
@@ -72,7 +74,16 @@ export const routes: RouteObject[] = [
       { path: '/admin/customers', element: <CustomersPage /> },
       { path: '/admin/categories', element: <CatalogCategoriesPage /> },
       { path: '/admin/products', element: <CatalogProductsPage /> },
+      { path: '/admin/offers', element: <CatalogOffersPage /> },
       { path: '/admin/delivery', element: <AdminDeliveryPage /> },
+      {
+        element: <StaffShopLayout />,
+        children: [
+          { path: '/admin/shop', element: <CustomerHomePage /> },
+          { path: '/admin/shop/category/:categoryId', element: <CategoryProductsPage /> },
+          { path: '/admin/shop/cart', element: <CartPage /> },
+        ],
+      },
     ],
   },
   { path: '*', element: <RootRedirect /> },

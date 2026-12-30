@@ -21,6 +21,9 @@ import { AuthService } from './modules/auth/auth.service.js';
 import { CustomerAuthService } from './modules/auth/customerAuth.service.js';
 import { SessionService } from './modules/auth/session.service.js';
 import { CatalogController } from './modules/catalog/catalog.controller.js';
+import { OfferController } from './modules/offers/offer.controller.js';
+import { createOfferRouter } from './modules/offers/offer.routes.js';
+import { OfferService } from './modules/offers/offer.service.js';
 import { createCatalogRouter } from './modules/catalog/catalog.routes.js';
 import { CatalogService } from './modules/catalog/catalog.service.js';
 import { BranchController } from './modules/branches/branch.controller.js';
@@ -114,6 +117,7 @@ export function createApp(deps: AppDependencies = {}): Express {
   api.use('/customers', createCustomerRouter(customerController, addressController));
   api.use('/addresses', createAddressRouter(addressController));
   api.use('/catalog', createCatalogRouter(new CatalogController(new CatalogService())));
+  api.use('/offers', createOfferRouter(new OfferController(new OfferService())));
   api.use('/orders', createOrderRouter(orderController));
   api.use('/bot', createBotRouter(botController));
   app.use('/api/v1', api);

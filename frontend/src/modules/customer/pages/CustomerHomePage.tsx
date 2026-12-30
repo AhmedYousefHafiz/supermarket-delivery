@@ -10,23 +10,28 @@ import { QueryState, SampleDataNotice } from '../../../shared/components/QuerySt
 import { OrderTracker } from '../../../shared/components/OrderTracker';
 import { StatusBadge } from '../../../shared/components/StatusBadge';
 import { fetchCustomerHome } from '../api/customerApi';
+import { useShopBase } from '../useShopBase';
+import { BestOffers } from '../components/BestOffers';
 import { ProductCard } from '../components/ProductCard';
 
 export function CustomerHomePage() {
   const { t } = useTranslation();
   const language = useUiStore((s) => s.language);
   const user = useAuthStore((s) => s.user);
+  const { base, staff } = useShopBase();
   const { data, isLoading, isError } = useQuery({
-    queryKey: ['customer', 'home'],
-    queryFn: fetchCustomerHome,
+    queryKey: ['customer', 'home', staff],
+    queryFn: () => fetchCustomerHome(!staff),
   });
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">
-          {t('customer.greeting', { name: user?.fullName ?? '' })}
-        </h1>
+        {!staff && (
+          <h1 className="text-2xl font-bold">
+            {t('customer.greeting', { name: user?.fullName ?? '' })}
+          </h1>
+        )}
         <input
           type="search"
           placeholder={t('customer.searchPlaceholder')}
@@ -35,6 +40,8 @@ export function CustomerHomePage() {
         />
       </div>
       {env.useMocks && <SampleDataNotice />}
+
+      {!env.useMocks && <BestOffers />}
 
       <QueryState isLoading={isLoading} isError={isError}>
         {data && (
@@ -74,7 +81,7 @@ export function CustomerHomePage() {
                 {data.categories.map((category) => (
                   <li key={category.id}>
                     <Link
-                      to={`/customer/category/${category.id}`}
+                      to={`${base}/category/${category.id}`}
                       className="flex h-full flex-col items-center gap-1 rounded-2xl border border-brand-100 bg-white p-3 text-center text-sm shadow-sm hover:-translate-y-0.5 hover:border-brand-500 hover:bg-brand-50 hover:shadow-md"
                     >
                       <span className="text-2xl" aria-hidden>

@@ -6,12 +6,14 @@ import { pick } from '../../../core/i18n/languages';
 import { useUiStore } from '../../../core/stores/uiStore';
 import { QueryState, SampleDataNotice } from '../../../shared/components/QueryState';
 import { fetchCategoryProducts } from '../api/customerApi';
+import { useShopBase } from '../useShopBase';
 import { ProductCard } from '../components/ProductCard';
 
 export function CategoryProductsPage() {
   const { t } = useTranslation();
   const language = useUiStore((s) => s.language);
   const { categoryId = '' } = useParams();
+  const { base } = useShopBase();
   const { data, isLoading, isError } = useQuery({
     queryKey: ['customer', 'category', categoryId],
     queryFn: () => fetchCategoryProducts(categoryId),
@@ -19,7 +21,7 @@ export function CategoryProductsPage() {
 
   return (
     <div className="space-y-4">
-      <Link to="/customer" className="text-sm font-medium text-brand-700 hover:underline">
+      <Link to={base} className="text-sm font-medium text-brand-700 hover:underline">
         ← {t('customer.backToHome')}
       </Link>
       <h1 className="text-2xl font-bold">

@@ -21,9 +21,11 @@ const NAV_BY_ROLE: Record<UserRole, NavItem[]> = {
   admin: [
     { to: '/employee', labelKey: 'nav.employeeDashboard', icon: '📦' },
     { to: '/admin', labelKey: 'nav.adminDashboard', icon: '📊' },
+    { to: '/admin/shop', labelKey: 'nav.adminNewOrder', icon: '➕' },
     { to: '/admin/customers', labelKey: 'nav.adminCustomers', icon: '👥' },
     { to: '/admin/categories', labelKey: 'nav.adminCategories', icon: '🗂️' },
     { to: '/admin/products', labelKey: 'nav.adminProducts', icon: '🏷️' },
+    { to: '/admin/offers', labelKey: 'nav.adminOffers', icon: '🔥' },
     { to: '/admin/delivery', labelKey: 'nav.adminDelivery', icon: '🛵' },
   ],
 };
@@ -57,7 +59,9 @@ export function AppLayout() {
             {items.map((item) => (
               <NavLink key={item.to} to={item.to} className={linkClass}>
                 {t(item.labelKey)}
-                {item.to === '/customer/cart' && basketCount > 0 && ` (${basketCount})`}
+                {(item.to === '/customer/cart' || item.to === '/admin/shop') &&
+                  basketCount > 0 &&
+                  ` (${basketCount})`}
               </NavLink>
             ))}
           </nav>
@@ -101,7 +105,9 @@ export function AppLayout() {
           >
             <span aria-hidden>{item.icon}</span>
             {t(item.labelKey)}
-            {item.to === '/customer/cart' && basketCount > 0 && ` (${basketCount})`}
+            {(item.to === '/customer/cart' || item.to === '/admin/shop') &&
+              basketCount > 0 &&
+              ` (${basketCount})`}
           </NavLink>
         ))}
       </nav>

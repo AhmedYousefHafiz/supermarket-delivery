@@ -17,6 +17,7 @@ export const AUDIT_ACTIONS = [
   'user.activated',
   'user.deactivated',
   'order.created',
+  'order.edited',
   'order.status_changed',
   'order.assigned',
   'token.reuse_detected',

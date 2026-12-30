@@ -10,13 +10,20 @@ import { formatCurrency } from '../../../shared/format';
 import { MapPicker } from '../../../shared/components/MapPicker';
 import type { LatLng } from '../../../shared/components/MapPicker';
 import { listAddresses } from '../../admin/api/addressesApi';
+import { useStaffOrderStore } from '../../../core/stores/staffOrderStore';
+import { createOrderForCustomer } from '../../admin/api/ordersAdminApi';
 import { placeOrder } from '../api/customerApi';
+import { useShopBase } from '../useShopBase';
 
 export function CartPage() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const language = useUiStore((s) => s.language);
-  const user = useAuthStore((s) => s.user);
+  const authUser = useAuthStore((s) => s.user);
+  const { base, staff } = useShopBase();
+  const orderCustomer = useStaffOrderStore((s) => s.customer);
+  // Staff order on behalf of the chosen customer; customers order for themselves.
+  const user = staff ? orderCustomer : authUser;
   const { lines, setQuantity, clear } = useCartStore();
   const [addressId, setAddressId] = useState('');
   const [addressText, setAddressText] = useState('');
@@ -32,16 +39,19 @@ export function CartPage() {
   const useSaved = addresses.length > 0;
 
   const mutation = useMutation({
-    mutationFn: () =>
-      placeOrder({
+    mutationFn: () => {
+      const input = {
         items: lines.map((l) => ({ productId: l.product.id, quantity: l.quantity })),
         ...(useSaved ? { addressId: selectedId } : { addressText: addressText.trim() }),
         ...(location ? { location } : {}),
-      }),
+      };
+      return staff ? createOrderForCustomer({ ...input, customerId: user!.id }) : placeOrder(input);
+    },
     onSuccess: (order) => {
       setPlaced(order.code);
       clear();
       void queryClient.invalidateQueries({ queryKey: ['customer', 'home'] });
+      void queryClient.invalidateQueries({ queryKey: ['employee', 'orders'] });
     },
   });
 
@@ -53,8 +63,11 @@ export function CartPage() {
         </p>
         <h1 className="text-2xl font-bold">{t('customer.orderPlaced')}</h1>
         <p className="text-slate-600">{t('customer.orderNumber', { id: placed })}</p>
-        <Link to="/customer" className="font-medium text-brand-700 hover:underline">
-          {t('customer.backToHome')}
+        <Link
+          to={staff ? '/employee' : base}
+          className="font-medium text-brand-700 hover:underline"
+        >
+          {staff ? t('orderEditor.backToOrders') : t('customer.backToHome')}
         </Link>
       </div>
     );

@@ -177,6 +177,62 @@ describe('staff orders API', () => {
     expect(recentOrders[0].id).toBe(orderId);
   });
 
+  it('lets admins place and edit orders for any customer, restocking changed lines', async () => {
+    const branch = (await createBranch('C'))._id;
+    await createEmployee('admin', 'boss@example.com', [branch]);
+    const admin = await tokenFor(app, 'boss@example.com');
+    await seedDefaultCategories();
+    const categoryId = (await CategoryModel.findOne().lean())!._id;
+    const milk = await ProductModel.create({ nameAr: 'لبن', categoryId, price: 10, stock: 5 });
+    const bread = await ProductModel.create({ nameAr: 'عيش', categoryId, price: 4, stock: 5 });
+    const customer = await createCustomerDoc('+201055555555');
+    const body = { customerId: customer.id, items: [{ productId: milk.id, quantity: 2 }] };
+
+    await request(app)
+      .post('/api/v1/orders/staff')
+      .set(bearer(tokens.sales))
+      .send(body)
+      .expect(403);
+    await request(app).post('/api/v1/orders/staff').set(bearer(admin)).send(body).expect(422);
+    const created = await request(app)
+      .post('/api/v1/orders/staff')
+      .set(bearer(admin))
+      .send({ ...body, addressText: '5 Tahrir Sq, Cairo' })
+      .expect(201);
+    expect(created.body.data.source).toBe('staff');
+    expect(created.body.data.itemsText).toContain('Total: 20 EGP');
+    expect((await ProductModel.findById(milk.id))!.stock).toBe(3);
+
+    const url = `/api/v1/orders/${created.body.data.id}`;
+    const edited = await request(app)
+      .patch(url)
+      .set(bearer(admin))
+      .send({ items: [{ productId: bread.id, quantity: 3 }], addressText: '9 Nile St, Giza' })
+      .expect(200);
+    expect(edited.body.data.itemsText).toContain('Total: 12 EGP');
+    expect(edited.body.data.address.text).toBe('9 Nile St, Giza');
+    expect((await ProductModel.findById(milk.id))!.stock).toBe(5);
+    expect((await ProductModel.findById(bread.id))!.stock).toBe(2);
+
+    await request(app)
+      .patch(url)
+      .set(bearer(admin))
+      .send({ items: [{ productId: bread.id, quantity: 9 }] })
+      .expect(409);
+    expect((await ProductModel.findById(bread.id))!.stock).toBe(2);
+
+    await request(app)
+      .patch(`${url}/status`)
+      .set(bearer(admin))
+      .send({ status: 'cancelled' })
+      .expect(200);
+    await request(app)
+      .patch(url)
+      .set(bearer(admin))
+      .send({ addressText: 'Somewhere else 1' })
+      .expect(400);
+  });
+
   it('lets delivery only deliver their own out-for-delivery orders', async () => {
     const url = `/api/v1/orders/${orderId}/status`;
     const driver = await UserModel.findOne({ email: 'delivery@example.com' });

@@ -56,6 +56,7 @@ export const openApiDocument = {
     { name: 'Customers' },
     { name: 'Addresses' },
     { name: 'Branches' },
+    { name: 'Offers', description: 'Best-offer banners on the customer screen' },
   ],
   paths: {
     '/health': {
@@ -301,6 +302,46 @@ export const openApiDocument = {
         responses: { '200': { description: 'Image bytes' }, '404': errorResponse('Not found') },
       },
     },
+    '/offers': {
+      get: {
+        tags: ['Offers'],
+        summary: 'Best-offer banners (customers see active, unexpired ones only)',
+        security: bearer,
+        responses: { '200': ok('Offers', list('Offer')), ...common },
+      },
+      post: {
+        tags: ['Offers'],
+        summary: 'Create a best-offer banner (admin, manager, sales)',
+        security: bearer,
+        requestBody: body(ref('Offer')),
+        responses: { '201': ok('Created', ref('Offer')), ...common },
+      },
+    },
+    '/offers/{id}': {
+      patch: {
+        tags: ['Offers'],
+        summary: 'Update a best-offer banner (null clears optional fields)',
+        security: bearer,
+        parameters: [idParam('id')],
+        requestBody: body(ref('Offer')),
+        responses: {
+          '200': ok('Updated', ref('Offer')),
+          '404': errorResponse('Not found'),
+          ...common,
+        },
+      },
+      delete: {
+        tags: ['Offers'],
+        summary: 'Delete a best-offer banner (admin, manager, sales)',
+        security: bearer,
+        parameters: [idParam('id')],
+        responses: {
+          '204': { description: 'Deleted' },
+          '404': errorResponse('Not found'),
+          ...common,
+        },
+      },
+    },
     '/catalog/categories': {
       get: {
         tags: ['Catalog'],
@@ -441,6 +482,34 @@ export const openApiDocument = {
         responses: { '200': ok('Page of orders', list('Order'), true), ...common },
       },
     },
+    '/orders/staff': {
+      post: {
+        tags: ['Orders'],
+        summary: 'Place an order on behalf of any customer (admin, manager)',
+        security: bearer,
+        requestBody: body({
+          type: 'object',
+          required: ['customerId', 'items'],
+          properties: {
+            customerId: { type: 'string' },
+            items: {
+              type: 'array',
+              items: {
+                type: 'object',
+                required: ['productId', 'quantity'],
+                properties: {
+                  productId: { type: 'string' },
+                  quantity: { type: 'integer', minimum: 1, maximum: 99 },
+                },
+              },
+            },
+            addressId: { type: 'string', description: "One of the customer's saved addresses" },
+            addressText: { type: 'string' },
+          },
+        }),
+        responses: { '201': ok('Order created', ref('Order')), ...common },
+      },
+    },
     '/orders/mine': {
       get: {
         tags: ['Orders'],
@@ -450,6 +519,37 @@ export const openApiDocument = {
       },
     },
     '/orders/{id}': {
+      patch: {
+        tags: ['Orders'],
+        summary:
+          'Edit an open order: replace its items (stock is re-reserved) and/or address (admin, manager)',
+        security: bearer,
+        parameters: [idParam('id')],
+        requestBody: body({
+          type: 'object',
+          properties: {
+            items: {
+              type: 'array',
+              items: {
+                type: 'object',
+                required: ['productId', 'quantity'],
+                properties: {
+                  productId: { type: 'string' },
+                  quantity: { type: 'integer', minimum: 1, maximum: 99 },
+                },
+              },
+            },
+            addressId: { type: 'string' },
+            addressText: { type: 'string' },
+          },
+        }),
+        responses: {
+          '200': ok('Order', ref('Order')),
+          '400': errorResponse('Order is delivered or cancelled'),
+          '409': errorResponse('Not enough stock'),
+          ...common,
+        },
+      },
       get: {
         tags: ['Orders'],
         summary: 'Get an order',
@@ -958,6 +1058,20 @@ export const openApiDocument = {
           address: { type: 'object' },
           customer: { type: 'object' },
           createdAt: { type: 'string', format: 'date-time' },
+        },
+      },
+      Offer: {
+        type: 'object',
+        properties: {
+          id: { type: 'string' },
+          titleAr: { type: 'string' },
+          titleEn: { type: 'string' },
+          descriptionAr: { type: 'string' },
+          descriptionEn: { type: 'string' },
+          imageUrl: { type: 'string', description: 'External URL or /catalog/images upload' },
+          endsAt: { type: 'string', format: 'date-time' },
+          sortOrder: { type: 'integer' },
+          isActive: { type: 'boolean' },
         },
       },
       Branch: {

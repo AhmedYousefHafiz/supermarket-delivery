@@ -460,5 +460,147 @@
       "en": "Choose a PNG, JPEG or WebP image up to 2 MB.",
       "ar": "اختر صورة PNG أو JPEG أو WebP بحجم لا يتجاوز 2 ميجابايت."
     }
+  },
+  "orderEditor": {
+    "newOrder": {
+      "en": "New order",
+      "ar": "طلب جديد"
+    },
+    "edit": {
+      "en": "Edit order",
+      "ar": "تعديل الطلب"
+    },
+    "newTitle": {
+      "en": "New order for a customer",
+      "ar": "طلب جديد لعميل"
+    },
+    "editTitle": {
+      "en": "Edit order {{code}}",
+      "ar": "تعديل الطلب {{code}}"
+    },
+    "customer": {
+      "en": "Customer",
+      "ar": "العميل"
+    },
+    "change": {
+      "en": "Change",
+      "ar": "تغيير"
+    },
+    "searchCustomer": {
+      "en": "Search customer by name or mobile",
+      "ar": "ابحث عن العميل بالاسم أو الموبايل"
+    },
+    "items": {
+      "en": "Items",
+      "ar": "المنتجات"
+    },
+    "searchProduct": {
+      "en": "Search products to add",
+      "ar": "ابحث عن منتجات لإضافتها"
+    },
+    "noItems": {
+      "en": "No items added yet",
+      "ar": "لم تتم إضافة منتجات بعد"
+    },
+    "freeTextNote": {
+      "en": "This order has free-text items. Adding products here replaces them.",
+      "ar": "هذا الطلب يحتوي على منتجات نصية. إضافة منتجات هنا ستستبدلها."
+    },
+    "quantity": {
+      "en": "Quantity",
+      "ar": "الكمية"
+    },
+    "remove": {
+      "en": "Remove item",
+      "ar": "حذف المنتج"
+    },
+    "address": {
+      "en": "Delivery address",
+      "ar": "عنوان التوصيل"
+    },
+    "keepAddress": {
+      "en": "Keep current",
+      "ar": "إبقاء الحالي"
+    },
+    "customAddress": {
+      "en": "Type a different address",
+      "ar": "اكتب عنوانًا مختلفًا"
+    },
+    "save": {
+      "en": "Save changes",
+      "ar": "حفظ التعديلات"
+    },
+    "failed": {
+      "en": "Could not save the order (check stock and details)",
+      "ar": "تعذر حفظ الطلب (تحقق من المخزون والبيانات)"
+    },
+    "pickCustomer": {
+      "en": "Choose the customer you are ordering for.",
+      "ar": "اختر العميل الذي تطلب له."
+    },
+    "orderingFor": {
+      "en": "Ordering for",
+      "ar": "الطلب لصالح"
+    },
+    "backToOrders": {
+      "en": "Back to orders",
+      "ar": "العودة إلى الطلبات"
+    },
+    "viewBasket": {
+      "en": "View basket & place order",
+      "ar": "عرض السلة وإتمام الطلب"
+    }
+  },
+  "offersAdmin": {
+    "title": {
+      "en": "Best offers",
+      "ar": "أفضل العروض"
+    },
+    "add": {
+      "en": "Add an offer",
+      "ar": "إضافة عرض"
+    },
+    "edit": {
+      "en": "Edit offer",
+      "ar": "تعديل العرض"
+    },
+    "create": {
+      "en": "Create offer",
+      "ar": "إنشاء العرض"
+    },
+    "titleEn": {
+      "en": "Title (English)",
+      "ar": "العنوان (إنجليزي)"
+    },
+    "titleAr": {
+      "en": "Title (Arabic)",
+      "ar": "العنوان (عربي)"
+    },
+    "descriptionEn": {
+      "en": "Description (English, optional)",
+      "ar": "الوصف (إنجليزي، اختياري)"
+    },
+    "descriptionAr": {
+      "en": "Description (Arabic, optional)",
+      "ar": "الوصف (عربي، اختياري)"
+    },
+    "endsAt": {
+      "en": "Ends at (optional)",
+      "ar": "ينتهي في (اختياري)"
+    },
+    "empty": {
+      "en": "No offers yet",
+      "ar": "لا توجد عروض بعد"
+    },
+    "errors": {
+      "titles": {
+        "en": "Enter the title in English and Arabic",
+        "ar": "أدخل العنوان بالإنجليزية والعربية"
+      },
+      "endsAt": {
+        "en": "The end time must be in the future",
+        "ar": "يجب أن يكون وقت الانتهاء في المستقبل"
+      }
+    }
   }
 }
